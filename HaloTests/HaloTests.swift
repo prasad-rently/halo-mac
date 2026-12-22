@@ -6378,3 +6378,56 @@ struct CleanupViewModelTests {
         #expect(!vm.rescanIfStale(maxAge: 60))            // just scanned → not due
     }
 }
+
+@Suite("Clipboard history persistence")
+struct ClipboardHistoryStoreTests {
+    private func tempDir() -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("clip-\(UUID().uuidString)")
+    }
+
+    @Test("Every content kind survives a relaunch, in order, with its metadata")
+    func roundTrip() {
+        let dir = tempDir()
+        let items = [
+            ClipboardItem(content: .text("hello"), sourceApp: "Notes", isPinned: true),
+            ClipboardItem(content: .url(URL(string: "https://example.com/a?b=1")!)),
+            ClipboardItem(content: .code("let a = 1\nvar b = 2", language: "swift")),
+            ClipboardItem(content: .image(Data([1, 2, 3]), metadata: "1×1 px"), syncedFrom: "Pixel"),
+            ClipboardItem(content: .color(hex: "#FF0000"))
+        ]
+        let first = ClipboardHistoryStore(directory: dir)
+        first.save(items)
+        first.flush()
+        #expect(ClipboardHistoryStore(directory: dir).load() == items)
+    }
+
+    @Test("Deleting and clearing also remove the image bytes")
+    func removal() throws {
+        let dir = tempDir()
+        let image = ClipboardItem(content: .image(Data([9]), metadata: nil))
+        let store = ClipboardHistoryStore(directory: dir)
+        store.save([image])
+        store.save([])
+        store.flush()
+        #expect(store.load().isEmpty)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: dir.appendingPathComponent("images").path).isEmpty)
+    }
+
+    @Test("Oversized images are skipped; other items are kept")
+    func imageCap() {
+        let store = ClipboardHistoryStore(directory: tempDir(), maxImageBytes: 4)
+        store.save([ClipboardItem(content: .image(Data(count: 5), metadata: nil)),
+                    ClipboardItem(content: .text("kept"))])
+        #expect(store.load().map(\.preview) == ["kept"])
+    }
+
+    @Test("An unreadable history file is set aside, not overwritten")
+    func corruptFile() throws {
+        let dir = tempDir()
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try Data("not json".utf8).write(to: dir.appendingPathComponent("history.json"))
+        #expect(ClipboardHistoryStore(directory: dir).load().isEmpty)
+        let names = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+        #expect(names.contains { $0.hasPrefix("history.corrupt-") })
+    }
+}
