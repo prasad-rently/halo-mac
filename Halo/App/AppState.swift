@@ -69,7 +69,10 @@ final class AppState: ObservableObject {
     @Published var totalCleanableBytes: Int64 = 0
 
     // MARK: Clipboard State
-    @Published var clipboardItems: [ClipboardItem] = []
+    @Published var clipboardItems: [ClipboardItem] = [] {
+        didSet { clipboardStore.save(clipboardItems) }
+    }
+    private let clipboardStore = ClipboardHistoryStore.shared
 
     // MARK: Recent Activity
     @Published var recentActivities: [ActivityEvent] = []
@@ -151,6 +154,7 @@ final class AppState: ObservableObject {
         // Mock/sample clipboard seed data disabled — real history now comes only
         // from ClipboardMonitor picking up actual pasteboard changes.
         // loadClipboardHistory()
+        restoreClipboardHistory()
         startClipboardMonitoring()
         setupHotkeys()
         startNetworkMonitoring()
@@ -426,6 +430,15 @@ final class AppState: ObservableObject {
 
     private func loadClipboardHistory() {
         clipboardItems = ClipboardItem.sampleItems
+    }
+
+    private func restoreClipboardHistory() {
+        clipboardItems = clipboardStore.load()
+        // Saves are asynchronous: make sure the last one lands before the app exits.
+        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification,
+                                               object: nil, queue: .main) { [clipboardStore] _ in
+            clipboardStore.flush()
+        }
     }
 
     private func startClipboardMonitoring() {
