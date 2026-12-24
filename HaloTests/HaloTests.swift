@@ -6623,6 +6623,16 @@ struct ClipboardHistoryStoreTests {
         #expect(ClipboardHistoryStore.trimmed(items, cap: 2).map(\.preview) == ["new", "old pinned"])
     }
 
+    @Test("The history limit is the user's setting, clamped, and the maximum when unset")
+    func historyLimit() {
+        let defaults = UserDefaults(suiteName: "halo.tests.\(UUID().uuidString)")!
+        #expect(ClipboardHistoryStore.limit(in: defaults) == 500)
+        for (stored, expected) in [(100, 100), (10, 50), (9000, 500)] {
+            defaults.set(stored, forKey: ClipboardHistoryStore.limitKey)
+            #expect(ClipboardHistoryStore.limit(in: defaults) == expected)
+        }
+    }
+
     @Test("A late item is placed by date")
     func lateArrival() {
         let new = ClipboardItem(content: .text("new"), copiedDate: Date(timeIntervalSince1970: 300))
@@ -6705,5 +6715,61 @@ struct ClipboardHistoryStoreTests {
         #expect(ClipboardHistoryStore(directory: dir).load().isEmpty)
         let names = try FileManager.default.contentsOfDirectory(atPath: dir.path)
         #expect(names.contains { $0.hasPrefix("history.corrupt-") })
+    }
+}
+
+// MARK: - Clipboard actions
+
+/// Runs the real action scripts against stand-ins for pbpaste / pbcopy, so the
+/// user's clipboard is never touched.
+@Suite("Clipboard action scripts", .serialized)
+@MainActor
+struct ClipboardActionScriptTests {
+
+    private func run(_ name: String, input: String, extra: [String: String] = [:]) throws -> (copied: String?, dir: URL) {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("halo-actions-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent("Desktop"), withIntermediateDirectories: true)
+        let inFile = dir.appendingPathComponent("in"), outFile = dir.appendingPathComponent("out")
+        try Data(input.utf8).write(to: inFile)
+        for (file, body) in extra {
+            try Data(body.utf8).write(to: dir.appendingPathComponent(file))
+        }
+        let action = try #require(ActionLibrary.shared.actions.first { $0.name == name })
+        guard case .shell(let script) = action.command else {
+            Issue.record("\(name) is not a shell action")
+            return (nil, dir)
+        }
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/zsh")
+        process.arguments = ["-f", "-c", "pbpaste(){ cat \"$HALO_IN\"; }; pbcopy(){ cat > \"$HALO_OUT\"; }\n" + script]
+        process.environment = ["PATH": "/usr/bin:/bin", "HOME": dir.path, "PYTHONPATH": dir.path,
+                               "HALO_IN": inFile.path, "HALO_OUT": outFile.path]
+        process.currentDirectoryURL = dir
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        try process.run()
+        process.waitUntilExit()
+        return (try? String(contentsOf: outFile, encoding: .utf8), dir)
+    }
+
+    @Test("Text transforms leave backslashes alone")
+    func backslashes() throws {
+        let input = #"b\nold"# + "\n" + #"a\tpath\\x"#
+        let sorted = try run("Sort Clipboard Lines", input: input).copied
+        #expect(sorted == #"a\tpath\\x"# + "\n" + #"b\nold"# + "\n")
+    }
+
+    @Test("Clipboard text can't run code through the QR action")
+    func qrIsNotInjectable() throws {
+        let hostile = #"\'); open("pwned","w").write("x") #"#
+        let fake = """
+        class _Image:
+            def __init__(self, data): self.data = data
+            def save(self, path): open("qr-content", "w").write(self.data)
+        def make(data): return _Image(data)
+        """
+        let dir = try run("Generate QR Code from Clipboard", input: hostile, extra: ["qrcode.py": fake]).dir
+        #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("pwned").path))
+        #expect(try String(contentsOf: dir.appendingPathComponent("qr-content"), encoding: .utf8) == hostile)
     }
 }

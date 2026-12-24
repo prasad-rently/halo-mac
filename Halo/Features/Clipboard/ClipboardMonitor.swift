@@ -87,6 +87,15 @@ final class ClipboardHistoryStore: @unchecked Sendable {
         init(from decoder: Decoder) throws { entry = try? Entry(from: decoder) }
     }
 
+    static let limitKey = "clipboardHistoryLimit"
+    static let maxLimit = 500
+
+    /// The user's "Keep N items" setting. Unset means the maximum, so nobody loses history by default.
+    static func limit(in defaults: UserDefaults = .standard) -> Int {
+        guard let stored = defaults.object(forKey: limitKey) as? Int else { return maxLimit }
+        return min(max(stored, 50), maxLimit)
+    }
+
     /// Drops the oldest unpinned items beyond `cap`; pinned items are never evicted.
     static func trimmed(_ items: [ClipboardItem], cap: Int = 500) -> [ClipboardItem] {
         var result = items
