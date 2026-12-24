@@ -6773,3 +6773,42 @@ struct ClipboardActionScriptTests {
         #expect(try String(contentsOf: dir.appendingPathComponent("qr-content"), encoding: .utf8) == hostile)
     }
 }
+
+// MARK: - Port scanner parsing and scan schedule
+
+@Suite("lsof parsing")
+struct PortScannerParsingTests {
+
+    private let output = """
+    COMMAND     PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+    Python    59094 me      3u  IPv4 0xf15031995e652ad8      0t0  TCP 127.0.0.1:48765 (LISTEN)
+    rapportd    670 me     19u  IPv6 0xa9259d32122d4beb      0t0  TCP *:63545 (LISTEN)
+    Spotify     936 me     84u  IPv4 0x887d822519a8a27d      0t0  UDP *:1900
+    Google     5055 me     90u  IPv4 0x887d822519a8a27e      0t0  UDP 192.168.1.2:51000->142.250.1.1:443
+    adb        4029 me     12u  IPv4 0x887d822519a8a27f      0t0  UDP *:*
+    """
+
+    @Test("TCP listeners are kept, and a connected socket reports its local port")
+    func parses() {
+        let entries = PortScanner.parse(output)
+        #expect(entries.map(\.port) == [48765, 63545, 1900, 51000])
+        #expect(entries.map(\.protocolType) == ["TCP", "TCP", "UDP", "UDP"])
+        #expect(entries.first?.processName == "Python")
+        #expect(entries.first?.state == "LISTEN")
+    }
+}
+
+@Suite("Scan schedule default")
+@MainActor
+struct ScanScheduleDefaultTests {
+
+    @Test("An unset hour means 3 AM; a chosen hour, midnight included, is kept")
+    func preferredHour() {
+        let defaults = UserDefaults(suiteName: "halo.tests.\(UUID().uuidString)")!
+        #expect(ScanScheduler.preferredHour(in: defaults) == 3)
+        for hour in [0, 14] {
+            defaults.set(hour, forKey: "scanPreferredHour")
+            #expect(ScanScheduler.preferredHour(in: defaults) == hour)
+        }
+    }
+}
