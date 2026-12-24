@@ -476,11 +476,12 @@ final class AppState: ObservableObject {
     }
 
     /// Insert a synced remote item into history only (D9 — never touch the live
-    /// pasteboard), deduped by id, respecting the 500 cap.
+    /// pasteboard), deduped by id, respecting the history limit.
     func receiveSyncedClipboardItem(_ item: ClipboardItem) {
         guard !dismissedClipboardIDs.contains(item.id),
               !clipboardItems.contains(where: { $0.id == item.id }) else { return }
-        clipboardItems = ClipboardHistoryStore.inserting(item, into: clipboardItems)
+        clipboardItems = ClipboardHistoryStore.inserting(item, into: clipboardItems,
+                                                         cap: ClipboardHistoryStore.limit())
     }
 
     private func setupHotkeys() {
@@ -551,7 +552,8 @@ final class AppState: ObservableObject {
     }
 
     func addClipboardItem(_ item: ClipboardItem) {
-        clipboardItems = ClipboardHistoryStore.trimmed([item] + clipboardItems)
+        clipboardItems = ClipboardHistoryStore.trimmed([item] + clipboardItems,
+                                                       cap: ClipboardHistoryStore.limit())
     }
 
     func deleteClipboardItem(_ item: ClipboardItem) {

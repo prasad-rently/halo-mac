@@ -31,7 +31,7 @@ final class ScanScheduler {
             frequency: scanFrequency,
             weekday: UserDefaults.standard.integer(forKey: "scanPreferredWeekday") > 0
                 ? UserDefaults.standard.integer(forKey: "scanPreferredWeekday") : 2,
-            hour: UserDefaults.standard.integer(forKey: "scanPreferredHour")
+            hour: scanPreferredHour
         )
     }
 
@@ -116,8 +116,11 @@ final class ScanScheduler {
         return v > 0 ? v : 2   // default Monday
     }
 
-    private var scanPreferredHour: Int {
-        UserDefaults.standard.integer(forKey: "scanPreferredHour")
+    private var scanPreferredHour: Int { Self.preferredHour(in: .standard) }
+
+    /// Unset means 3 AM, as Settings shows it. (`integer(forKey:)` would read it as midnight.)
+    static func preferredHour(in defaults: UserDefaults) -> Int {
+        defaults.object(forKey: "scanPreferredHour") == nil ? 3 : defaults.integer(forKey: "scanPreferredHour")
     }
 
     private func applySchedule() {

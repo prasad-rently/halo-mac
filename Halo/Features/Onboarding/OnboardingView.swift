@@ -283,7 +283,7 @@ struct SettingsView: View {
     /// appeared, with no error anywhere.
     @State private var shareFailure: String?
     @AppStorage(MemoryTrendTracker.persistenceEnabledKey) private var memoryTrendPersistence = false
-    @AppStorage("clipboardHistoryLimit") private var clipboardLimit = 200
+    @AppStorage(ClipboardHistoryStore.limitKey) private var clipboardLimit = ClipboardHistoryStore.maxLimit
     @State private var confirmClearClipboard = false
     // P3-12: thresholds
     @AppStorage("alertCPUThreshold")    private var alertCPUThreshold: Double = 0.85
@@ -298,7 +298,6 @@ struct SettingsView: View {
     @AppStorage("menuBarShowNet")     private var showNet     = true
     @AppStorage("menuBarShowBattery") private var showBattery = true
     @AppStorage("menuBarShowDisk")    private var showDisk    = false
-    @AppStorage("menuBarCompact")     private var compactMode = false
     // F-008: display style
     @AppStorage("menuBarDisplayStyle") private var displayStyle = MenuBarDisplayStyle.icon.rawValue
     // F-015: scan schedule preferences
@@ -468,6 +467,9 @@ struct SettingsView: View {
             Form {
                 Section("History") {
                     Stepper("Keep \(clipboardLimit) items", value: $clipboardLimit, in: 50...500, step: 50)
+                    Text("Older unpinned items are removed as new ones are copied. Pinned items are always kept.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     Button("Clear All History Now", role: .destructive) { confirmClearClipboard = true }
                         .confirmationDialog("Clear all clipboard history?", isPresented: $confirmClearClipboard) {
                             Button("Clear History", role: .destructive) { appState.clearAllClipboard() }
@@ -550,9 +552,6 @@ struct SettingsView: View {
                         }
                     }
                     .pickerStyle(.segmented)
-                    Toggle("Compact mode (smaller text)", isOn: $compactMode)
-                    Text("When compact mode is on, values are abbreviated (e.g. 42% → 42).")
-                        .font(.caption).foregroundColor(.secondary)
                 }
             }
             .tabItem { Label("Menu Bar", systemImage: "menubar.rectangle") }
@@ -588,9 +587,8 @@ struct SettingsView: View {
                         .font(.caption2).foregroundColor(.secondary)
                 }
                 Divider()
-                Button("Check for Updates") {}
-                Button("View Privacy Policy") {}
-                Button("Send Feedback") {}
+                Link("Check for Updates", destination: URL(string: "https://github.com/prasad-rently/halo-mac/releases")!)
+                Link("Send Feedback", destination: URL(string: "https://github.com/prasad-rently/halo-mac/issues")!)
             }
             .padding(40)
             .tabItem { Label("About", systemImage: "info.circle") }
@@ -724,9 +722,14 @@ struct FocusSessionSettingsTab: View {
 // MARK: - Commands
 
 struct HaloCommands: Commands {
+    let appState: AppState
+
     var body: some Commands {
         CommandGroup(after: .appInfo) {
-            Button("Run Smart Scan") {}
+            Button("Run Smart Scan") {
+                appState.selectedModule = .dashboard
+                Task { await appState.runSmartScan() }
+            }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
         }
         CommandGroup(replacing: .newItem) {}
