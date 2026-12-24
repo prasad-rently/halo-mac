@@ -1,6 +1,6 @@
 # F-048 — Personal Expenditure Tracker (NFeat-126)
 
-> **Status:** 🗓 Planned · **Platform:** Desktop + Mobile
+> **Status:** 🔧 Desktop v1 in the v2.5 betas; phone half (F-056) merged into `release/v2.6`. **Never run over real synced SMS.** Status as of 2026-12-25; current tracking in `FEATURE_ROADMAP.md`. · **Platform:** Desktop + Mobile
 > **Depends on:** F-044 (desktop data source) · mobile parses device SMS directly · **Optional (deferred):** F-046/F-047
 > **Reference:** *Hamza* project
 

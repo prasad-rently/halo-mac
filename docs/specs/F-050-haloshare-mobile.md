@@ -1,6 +1,6 @@
 # F-050 — HaloShare Mobile ↔ Desktop (NFeat-127)
 
-> **Status:** 🗓 Planned · **Platform:** Desktop (exists) + Mobile (new)
+> **Status:** 🔧 Built: apps in v2.4; iOS Share Extension and Android Sharesheet/background in `release/v2.6`. **Not run on a real device or against official LocalSend.** Status as of 2026-12-25; current tracking in `FEATURE_ROADMAP.md`. · **Platform:** Desktop (exists) + Mobile
 > **Depends on:** existing HaloShare (LocalSend Protocol v2.1) in `Halo/Core/LocalShare/`; F-049 (mobile app)
 
 ---

@@ -4,7 +4,7 @@ Detailed requirements and phased execution plans for the upcoming feature set
 (NFeat-122 → NFeat-131 / F-044 → F-054, plus the v2.6 additions F-055 → F-058). Each document is **self-contained**:
 it opens with a Requirements Specification and closes with an Execution Plan.
 
-> **Status:** planning artifacts. No code is written from these yet — they exist
+> **Status:** started as planning artifacts; most have since been built. Each document's own status line and `../FEATURE_ROADMAP.md` say where it stands. They were written to align on scope and sequencing before implementation. Where a decision was
 > to align on scope and sequencing before implementation. Where a decision was
 > needed to write a coherent spec, a sensible **default** was chosen and flagged
 > in that document's *Decisions & Assumptions* section; anything still genuinely
@@ -26,14 +26,14 @@ it opens with a Requirements Specification and closes with an Execution Plan.
 | [F-050-haloshare-mobile.md](F-050-haloshare-mobile.md) | F-050 | 127 | HaloShare Mobile ↔ Desktop | Desktop + Mobile |
 | [F-051-lucky-draw-spinner.md](F-051-lucky-draw-spinner.md) | F-051 | 128 | Lucky Draw Spinner Wheel | Desktop (mobile ✅ Port) |
 | [F-052-lethe-ephemeral-chat.md](F-052-lethe-ephemeral-chat.md) | F-052 | 129 | Lethe — Anonymous Ephemeral Chat | Desktop (mobile client already exists) |
-| [F-053-lucky-draw-avatars.md](F-053-lucky-draw-avatars.md) | F-053 | 130 | Lucky Draw Avatars (core merged v2.5; completion 🔧 on PR #57) | Desktop (mobile ✅ Port, P2) |
-| [F-054-build-artifact-cleaner.md](F-054-build-artifact-cleaner.md) | F-054 | 131 | Build Artifact Cleaner (🔧 built on PR #59, unmerged) | Desktop (mobile ❌ Won't do) |
-| [F-055-android-background-and-sharing.md](F-055-android-background-and-sharing.md) | F-055 | — | Android Background Receiving & Sharing (🔧 PR #62) | Android (iOS ❌ deferred) |
-| [F-056-expenditure-on-android.md](F-056-expenditure-on-android.md) | F-056 | — | Expenditure on the Phone — F-048 mobile half (🔧 PR #58) | Android (iOS via cloud, v2.7) |
-| [F-057-cloud-setup-assistant.md](F-057-cloud-setup-assistant.md) | F-057 | — | Cloud Setup Assistant (🔧 PR #63) | Desktop + Android |
-| [F-058-release-engineering.md](F-058-release-engineering.md) | F-058 | — | Release Engineering — CI, DMG, APK signing (🔧 PR #56) | Repo (mobile n/a) |
+| [F-053-lucky-draw-avatars.md](F-053-lucky-draw-avatars.md) | F-053 | 130 | Lucky Draw Avatars (core v2.5; completion 🔧 merged to `release/v2.6`, #57) | Desktop (mobile ✅ Port, P2) |
+| [F-054-build-artifact-cleaner.md](F-054-build-artifact-cleaner.md) | F-054 | 131 | Build Artifact Cleaner (🔧 merged to `release/v2.6`, #59/#66) | Desktop (mobile ❌ Won't do) |
+| [F-055-android-background-and-sharing.md](F-055-android-background-and-sharing.md) | F-055 | — | Android Background Receiving & Sharing (🔧 merged to `release/v2.6`) | Android (iOS ❌ deferred) |
+| [F-056-expenditure-on-android.md](F-056-expenditure-on-android.md) | F-056 | — | Expenditure on the Phone — F-048 mobile half (🔧 merged to `release/v2.6`) | Android (iOS via cloud, v2.7) |
+| [F-057-cloud-setup-assistant.md](F-057-cloud-setup-assistant.md) | F-057 | — | Cloud Setup Assistant (🔧 merged to `release/v2.6`) | Desktop + Android |
+| [F-058-release-engineering.md](F-058-release-engineering.md) | F-058 | — | Release Engineering — CI, DMG, APK signing (🔧 merged to `release/v2.6`) | Repo (mobile n/a) |
 | [../V2_6_PLAN.md](../V2_6_PLAN.md) | — | — | **v2.6 plan and record** — scope, H-xx hardening, decisions D-01…D-08, verification debt V-1…V-10, risks | — |
-| [BUG-001-cleanup-stale-state.md](BUG-001-cleanup-stale-state.md) | BUG-001 | — | Cleanup: no rescan + stale cross-category items (🔧 fix merged v2.5, #53; hardening on #60) | Desktop |
+| [BUG-001-cleanup-stale-state.md](BUG-001-cleanup-stale-state.md) | BUG-001 | — | Cleanup: no rescan + stale cross-category items (🔧 fix in v2.5, #53; hardening in `release/v2.6`, #60/#68) | Desktop |
 
 ## Document structure (each feature)
 
@@ -79,4 +79,4 @@ D-01 ─► H-12 ─► F-057 (setup assistant)          H-20a (Swift) ─► H-
 F-058 (release engineering): independent after the RC
 ```
 
-Desktop and Android tracks touch disjoint files except `docs/*`, `CLAUDE.md` and the wire-contract fixture; docs and `CLAUDE.md` edits are kept to the end and merged serially. As of 2026-11-01 every v2.6 item is **built on an open, unmerged PR (#56–#63)** — the order above describes dependencies, not what has landed.
+Desktop and Android tracks touch disjoint files except `docs/*`, `CLAUDE.md` and the wire-contract fixture; docs and `CLAUDE.md` edits are kept to the end and merged serially. As of 2026-12-25 every v2.6 item is **merged into `release/v2.6`** (not released) — the order above records the dependencies they were built in.

@@ -1,6 +1,6 @@
 # F-057 — Cloud Setup Assistant
 
-> **Status:** 🔧 **Built on PR #63 (unmerged; head `0228187`). Independently reviewed: 10 defects found, all fixed in `0228187` (verdict "changes needed, now fixed"); the fixes were re-verified by the reviewer but have had no separate second review.** Swift + Kotlin engines tested against stubs and a loopback stand-in only; **NOT verified against a real Firebase project, and neither UI has been looked at on a screen.** Not ✅ (V-2).
+> **Status:** 🔧 **Merged into `release/v2.6` (PR #63 via #78; iOS twin via #77), unreleased.** Tested against stubs and a loopback stand-in only; **NOT verified against a real Firebase project** (V-2). Not ✅. Status as of 2026-12-25; current tracking in `FEATURE_ROADMAP.md`.
 > **Extends:** F-044 / F-045 cloud line (`Halo/Core/Cloud`, `android/halocloud`, `android/app`) · **Raised:** 2026-10-28 (v2.6 BRD §9) · **Effort estimate:** ≈ 4 d (Swift + Kotlin)
 > **Reserved pbxproj IDs:** `8285`–`8304` claimed by PR #63 (`8285`–`8294` used: 5 files × ref/build pair; `8295`–`8304` free). **`CLAUDE.md` does not yet carry this claim** — see the PR body follow-ups.
 > **Carries decision:** D-01 (passphrase typed twice when the database cannot verify it) — implemented in v2.5 as H-12 · **Plan:** [`../V2_6_PLAN.md`](../V2_6_PLAN.md)
