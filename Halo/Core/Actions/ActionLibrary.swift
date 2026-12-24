@@ -563,7 +563,7 @@ final class ActionLibrary: ObservableObject {
                        "strong password", "passgen", "openssl rand"],
             command: .shell("""
                 PW=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-20)
-                echo -n "$PW" | pbcopy
+                printf %s "$PW" | osascript -l JavaScript -e 'ObjC.import("AppKit"); var d = $.NSFileHandle.fileHandleWithStandardInput.readDataToEndOfFile; var t = $.NSString.alloc.initWithDataEncoding(d, $.NSUTF8StringEncoding); var p = $.NSPasteboard.generalPasteboard; p.clearContents; p.setStringForType(t, "public.utf8-plain-text"); p.setDataForType($.NSData.data, "org.nspasteboard.ConcealedType"); ""'
                 echo "✓ 20-character password copied to clipboard."
                 echo "  (starts with: ${PW:0:4}…)"
                 """),
@@ -618,7 +618,7 @@ final class ActionLibrary: ObservableObject {
                 if [ -z "$PW" ]; then
                     echo "⚠ Could not retrieve password (Keychain access may be required)."
                 else
-                    echo -n "$PW" | pbcopy
+                    printf %s "$PW" | osascript -l JavaScript -e 'ObjC.import("AppKit"); var d = $.NSFileHandle.fileHandleWithStandardInput.readDataToEndOfFile; var t = $.NSString.alloc.initWithDataEncoding(d, $.NSUTF8StringEncoding); var p = $.NSPasteboard.generalPasteboard; p.clearContents; p.setStringForType(t, "public.utf8-plain-text"); p.setDataForType($.NSData.data, "org.nspasteboard.ConcealedType"); ""'
                     echo "✓ Password copied to clipboard."
                 fi
                 """),

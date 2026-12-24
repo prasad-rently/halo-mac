@@ -190,8 +190,7 @@ struct LetheInviteSheet: View {
 
                 HStack(spacing: 10) {
                     Button {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(link, forType: .string)
+                        ClipboardPrivacy.writeConcealed(link)   // the link carries the room key
                         copied = true
                     } label: {
                         Label(copied ? "Copied" : "Copy link",
