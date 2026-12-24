@@ -69,8 +69,10 @@ final class ClipboardHistoryStore: @unchecked Sendable {
 
     private let directory: URL
     private let queue = DispatchQueue(label: "com.halo.mac.clipboard-history", qos: .utility)
+    /// Set when saved history exists but can't be read: saving would destroy it. Queue-confined.
+    private var writesDisabled = false
 
-    init(directory: URL, maxImageBytes: Int = 50_000_000, maxTotalImageBytes: Int = 500_000_000) {
+    init(directory: URL, maxImageBytes: Int = 100_000_000, maxTotalImageBytes: Int = 500_000_000) {
         self.directory = directory
         self.maxImageBytes = maxImageBytes
         self.maxTotalImageBytes = maxTotalImageBytes
@@ -78,6 +80,59 @@ final class ClipboardHistoryStore: @unchecked Sendable {
 
     private var indexURL: URL { directory.appendingPathComponent("history.json") }
     private var imagesURL: URL { directory.appendingPathComponent("images") }
+    private var dismissedURL: URL { directory.appendingPathComponent("dismissed.json") }
+
+    /// Decodes to `nil` instead of failing the whole file over one bad entry.
+    private struct Lossy: Decodable {
+        let entry: Entry?
+        init(from decoder: Decoder) throws { entry = try? Entry(from: decoder) }
+    }
+
+    /// Drops the oldest unpinned items beyond `cap`; pinned items are never evicted.
+    static func trimmed(_ items: [ClipboardItem], cap: Int = 500) -> [ClipboardItem] {
+        var result = items
+        while result.count > cap, let i = result.lastIndex(where: { !$0.isPinned }) { result.remove(at: i) }
+        return result
+    }
+
+    /// Places an item that arrived late (synced from another device) by its date, not on top.
+    static func inserting(_ item: ClipboardItem, into items: [ClipboardItem], cap: Int = 500) -> [ClipboardItem] {
+        var result = items
+        result.insert(item, at: result.firstIndex { $0.copiedDate < item.copiedDate } ?? result.endIndex)
+        return trimmed(result, cap: cap)
+    }
+
+    /// Items the user deleted, so that sync can't bring them back. Keeps the newest 2000.
+    func dismiss(_ ids: [UUID]) {
+        queue.async {
+            let all = Array((self.readDismissed() + ids).suffix(2000))
+            do {
+                try FileManager.default.createDirectory(at: self.directory, withIntermediateDirectories: true,
+                                                        attributes: [.posixPermissions: 0o700])
+                try JSONEncoder().encode(all).write(to: self.dismissedURL, options: .atomic)
+            } catch {
+                NSLog("Halo: could not save deleted clipboard ids: %@", error.localizedDescription)
+            }
+        }
+    }
+
+    func dismissedIDs() -> Set<UUID> { queue.sync { Set(readDismissed()) } }
+
+    private func readDismissed() -> [UUID] {
+        (try? JSONDecoder().decode([UUID].self, from: Data(contentsOf: dismissedURL))) ?? []
+    }
+
+    /// Erases every saved item, image and set-aside copy. Deleted ids are kept.
+    func clear() {
+        queue.async {
+            let fm = FileManager.default
+            let names = (try? fm.contentsOfDirectory(atPath: self.directory.path)) ?? []
+            for name in names where name != self.dismissedURL.lastPathComponent {
+                try? fm.removeItem(at: self.directory.appendingPathComponent(name))
+            }
+            self.writesDisabled = false
+        }
+    }
 
     private struct Entry: Codable {
         enum Kind: String, Codable { case text, url, code, image, color }
@@ -101,14 +156,19 @@ final class ClipboardHistoryStore: @unchecked Sendable {
 
     func load() -> [ClipboardItem] {
         queue.sync {
-            guard let data = try? Data(contentsOf: indexURL) else { return [] }
-            guard let entries = try? JSONDecoder().decode([Entry].self, from: data) else {
-                // Set the unreadable file aside so the next save can't destroy it.
-                let backup = directory.appendingPathComponent("history.corrupt-\(Int(Date().timeIntervalSince1970)).json")
-                try? FileManager.default.moveItem(at: indexURL, to: backup)
+            guard FileManager.default.fileExists(atPath: indexURL.path) else { return [] }
+            guard let data = try? Data(contentsOf: indexURL) else {
+                writesDisabled = true
+                NSLog("Halo: clipboard history can't be read; leaving it untouched")
                 return []
             }
-            return entries.compactMap(item(from:))
+            let decoded = try? JSONDecoder().decode([Lossy].self, from: data)
+            if decoded == nil || decoded?.contains(where: { $0.entry == nil }) == true {
+                // Keep a copy of anything we can't read so the next save can't destroy it.
+                let backup = directory.appendingPathComponent("history.corrupt-\(Int(Date().timeIntervalSince1970)).json")
+                try? FileManager.default.copyItem(at: indexURL, to: backup)
+            }
+            return (decoded ?? []).compactMap(\.entry).compactMap(item(from:))
         }
     }
 
@@ -120,7 +180,11 @@ final class ClipboardHistoryStore: @unchecked Sendable {
         case .code:  guard let v = e.value else { return nil }; content = .code(v, language: e.language)
         case .color: guard let v = e.value else { return nil }; content = .color(hex: v)
         case .image:
-            guard let d = try? Data(contentsOf: imagesURL.appendingPathComponent(e.id.uuidString)) else { return nil }
+            let file = imagesURL.appendingPathComponent(e.id.uuidString)
+            guard let d = try? Data(contentsOf: file) else {
+                if FileManager.default.fileExists(atPath: file.path) { writesDisabled = true }
+                return nil
+            }
             content = .image(d, metadata: e.value)
         }
         return ClipboardItem(id: e.id, content: content, copiedDate: e.copiedDate, sourceApp: e.sourceApp,
@@ -128,6 +192,7 @@ final class ClipboardHistoryStore: @unchecked Sendable {
     }
 
     private func write(_ items: [ClipboardItem]) {
+        guard !writesDisabled else { return }
         let fm = FileManager.default
         do {
             try fm.createDirectory(at: imagesURL, withIntermediateDirectories: true,
@@ -155,8 +220,14 @@ final class ClipboardHistoryStore: @unchecked Sendable {
                     guard keptImages.contains(item.id) else { continue }
                     let file = imagesURL.appendingPathComponent(item.id.uuidString)
                     if !fm.fileExists(atPath: file.path) {
-                        try d.write(to: file, options: .atomic)
-                        try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+                        // One failed image (disk full) must not stop the rest of the save.
+                        do {
+                            try d.write(to: file, options: .atomic)
+                            try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+                        } catch {
+                            NSLog("Halo: could not save a clipboard image: %@", error.localizedDescription)
+                            continue
+                        }
                     }
                     kind = .image; value = meta
                 }
