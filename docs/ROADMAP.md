@@ -162,7 +162,7 @@ Merged into `release/v2.6`; **not released** (PR #83 open) and no owner device t
 - 🔧 **F-055** Android background receiving & sharing — merged (real multicast/Doze not verified)
 - 🔧 **F-056** Expenditure on the phone — merged (not verified on a real phone)
 - 🔧 **F-057** Cloud setup assistant — merged, desktop, Android and iOS (not verified against real Firebase)
-- 🔧 **F-058** Release engineering — merged (CI has no successful run yet; fix in open PR #87)
+- 🔧 **F-058** Release engineering — merged (CI passing since #87)
 - 🔧 **Mobile apps** — Android: integrated app with Tools, Similar Photos, Spend, sent-message sync; iOS: cloud client, Share Extension, Home dashboard (not verified on real phones)
 
 Remaining work and owner blockers: [`FEATURE_ROADMAP.md` → Pending](FEATURE_ROADMAP.md#pending-2026-12-25).

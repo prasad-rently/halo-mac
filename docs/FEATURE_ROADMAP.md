@@ -75,7 +75,7 @@
 | [F-055](#f-055--android-background-receiving--sharing) | Android Background Receiving & Sharing | 🔧 Merged into `release/v2.6` (via #78), unreleased — **emulator checks were on pre-review code; real multicast, Doze/OEM NOT verified (V-6)** | ~8 d | F-050, F-049 |
 | [F-056](#f-056--expenditure-on-the-phone-f-048-mobile-half) | Expenditure on the Phone (F-048 mobile half) | 🔧 Merged into `release/v2.6` (#58 via #78; parser fixes #65), unreleased — **JVM-tested; real Keystore, screen on a phone, real bank SMS NOT verified (V-7)** | ~7 d | F-048, F-049 |
 | [F-057](#f-057--cloud-setup-assistant) | Cloud Setup Assistant | 🔧 Merged into `release/v2.6` (desktop + Android via #78; iOS via #77), unreleased — **stubs/stand-in only; NOT verified against real Firebase (V-2)** | ~4 d | F-044, F-045 |
-| [F-058](#f-058--release-engineering) | Release Engineering (CI, DMG, APK signing) | 🔧 Merged into `release/v2.6` (#56), unreleased — **CI runs on GitHub but has no successful run as of 2026-12-25** (fix in open PR #87) | ~4 d | none |
+| [F-058](#f-058--release-engineering) | Release Engineering (CI, DMG, APK signing) | 🔧 Merged into `release/v2.6` (#56), unreleased — **CI first passed 2026-12-25** (first green run on the #87 branch, 2026-12-25) | ~4 d | none |
 
 > **Status legend:** ✅ Done · 📋 Queued (next up) · 🗓 Planned (user-requested, spec pending discussion) · 💡 Future Idea (unsolicited) · ⏭ Skipped · 🔧 Built, but not yet released and/or not validated against its ship gate
 
@@ -85,15 +85,16 @@
 
 The single list of open work. State it was taken from: `rc/v2.6.0-beta.1` @ `73cfa21`. v2.6 is **not released** (PR #83, the RC line into `release/v2.6`, is open). Released: v2.4.0, v2.4.1 (stable), v2.5.0-beta.1 and beta.2 (pre-releases).
 
-### In review
+### Merged 2026-12-25
 
-**PR #87** (open, into `rc/v2.6.0-beta.1`; **not merged**, no CI checks run on it) covers: the `LuckyDrawTests` expression that did not compile on CI; the "Generate QR Code" action putting clipboard text into Python source (code injection); clipboard actions mangling backslashes (zsh `echo`); the **Run Smart Scan** (⌘⇧R) command doing nothing; dead Settings controls (menu bar agent, CPU/RAM toggles and history limit wired; Compact mode and View Privacy Policy removed; Check for Updates and Send Feedback linked to GitHub). Its author reports 1017 desktop tests passing locally; the menu command, toggles and links were not clicked on screen.
+**PR #87** (into `rc/v2.6.0-beta.1`, not in any release): the CI compile error; code injection in "Generate QR Code"; clipboard actions rewriting backslashes; the dead Run Smart Scan command and Settings controls; Port Manager showing no TCP ports; the scheduled scan defaulting to midnight; the wrapped "Downloads" tab; the clipboard storage meter. CI passed on all three jobs for that branch (run 51688509953). **The missing TCP ports bug is still in the released v2.4.1 and v2.5.0-beta.2.**
 
 ### Can be built and tested without the owner
 
 | Item | Size | Where | Done when |
 |---|:---:|---|---|
-| Green macOS CI run (no successful CI run yet; #87 fixes the known compile error) | S | `.github/workflows/ci.yml`, `HaloTests/` | macOS job passes on GitHub |
+| Patch releases carrying the Port Manager TCP fix (v2.4.2, v2.5 beta) | S | cherry-pick of #87 | TCP listeners listed in a released build |
+| Package tests leave large files in the temp folder | S | `ios/HaloShareKit` tests | No `hsk-*` folders remain after a run |
 | Lucky Draw FR-15 "copy full history" and FR-19 per-roster confetti toggle | S | `RosterPanelView.swift`, `LuckyDrawViewModel.swift`, `DrawModels.swift` | History copies; toggle persists; old rosters still decode |
 | Android speed test reportedly shows 0 ms latency when every ping fails (from PR #74's notes; not re-checked in code) | S | `android/halotools`, `SpeedTestScreen.kt` | Shows "unavailable"; unit test |
 | CI/release hardening: pin actions by SHA, validate the Gradle wrapper, enforce a `versionCode` bump | S | `ci.yml`, `android/app/build.gradle.kts`, `scripts/bump-version.sh` | Workflow passes; check fails on an unbumped version |
@@ -106,7 +107,7 @@ The single list of open work. State it was taken from: `rc/v2.6.0-beta.1` @ `73c
 
 | What is needed | Items waiting on it |
 |---|---|
-| A merge / release decision | PR #83 and #87; any v2.6 beta; closing issues #41 and #42 (Lethe join confirmation and history encryption are in the code) |
+| A merge / release decision | PR #83; any v2.6 beta; closing issues #41 and #42 (Lethe join confirmation and history encryption are in the code) |
 | Real phone, SIM and own Firebase project | V-1…V-7, T-1…T-9 (none has a recorded result), Lethe Mac ↔ phone ship gate |
 | A GUI session (screen, Accessibility permission) | Build Artifacts pane, Lucky Draw hero flight and fps (V-8), H-17 sidebar canary, `HaloUITests`, widget rendering |
 | Sandbox-signed build / other devices | V-9 sandboxed release, V-10 official LocalSend |
@@ -194,7 +195,7 @@ Theme: make v2.5 trustworthy and complete, ship the one fully specified new desk
 | 4 | **F-055** Android background & sharing | Foreground service, Sharesheet, multicast | ≈ 8 | 🔧 merged (via #78); not verified on a real phone | [spec](specs/F-055-android-background-and-sharing.md) · #62 |
 | 5 | **F-056** Expenditure on Android | Parse device SMS with the shared pattern pack | ≈ 7 | 🔧 merged (via #78, parser fixes #65); not verified on a real phone | [spec](specs/F-056-expenditure-on-android.md) · #58 |
 | 6 | **F-057** Cloud setup assistant | Per-path database check, auto-hiding pairing code, device list | ≈ 4 | 🔧 merged (via #78 and #77); not verified against real Firebase | [spec](specs/F-057-cloud-setup-assistant.md) · #63 |
-| 7 | **F-058** Release engineering | CI, DMG script, APK signing, release template | ≈ 4 | 🔧 merged (#56); CI has no successful run yet (#87 open) | [spec](specs/F-058-release-engineering.md) · #56 |
+| 7 | **F-058** Release engineering | CI, DMG script, APK signing, release template | ≈ 4 | 🔧 merged (#56); CI passing since #87 | [spec](specs/F-058-release-engineering.md) · #56 |
 
 **Owner decisions — D-01…D-08 accepted 2026-10-28 (defaults)**; the authoritative table is [`V2_6_PLAN.md`](V2_6_PLAN.md) §3. In short: D-01 passphrase typed twice on an empty database · D-02 permanent removal only for Safe + git-verified items · **D-03 `~/Downloads` excluded from F-054 and not user-addable in v2.6** · D-04 Smart Scan keeps an Xcode (global) line item · D-05 landing order / `main` untouched · D-06 stale PRs and the "F-051" name (#6/#7 closed; #1 open on purpose; rename not done) · D-07 owner holds the Android keystore · D-08 one beta containing all six v2.5 PRs.
 
@@ -3806,6 +3807,6 @@ Kotlin port of the classifier/parser driven by the same pattern pack as the desk
 
 ## F-058 — Release Engineering
 
-**Status:** 🔧 Merged into `release/v2.6` (#56), unreleased — **CI runs on GitHub but has no successful run as of 2026-12-25** · **Effort:** ~4 d · **Depends on:** none
+**Status:** 🔧 Merged into `release/v2.6` (#56), unreleased — **CI first passed 2026-12-25** · **Effort:** ~4 d · **Depends on:** none
 **Full spec:** [`docs/specs/F-058-release-engineering.md`](specs/F-058-release-engineering.md)
 CI on `release/**`, `scripts/build-dmg.sh`, `scripts/bump-version.sh`, `android/scripts/sign-release.sh`, `scripts/check-rules-sync.sh` (H-18), release checklist and notes template. **Mobile parity:** n/a (repo-level).

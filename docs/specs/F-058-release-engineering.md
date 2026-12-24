@@ -1,6 +1,6 @@
 # F-058 — Release Engineering
 
-> **Status:** 🔧 **Merged into `release/v2.6` (PR #56), unreleased.** CI has since run on GitHub but **no run has succeeded** as of 2026-12-25 (a fix for the known compile error is in open PR #87); signing and notarisation remain owner actions. Not ✅. Status as of 2026-12-25; current tracking in `FEATURE_ROADMAP.md`.
+> **Status:** 🔧 **Merged into `release/v2.6` (PR #56), unreleased.** CI first passed on 2026-12-25 (after PR #87); signing and notarisation remain owner actions. Not ✅. Status as of 2026-12-25; current tracking in `FEATURE_ROADMAP.md`.
 > **Extends:** repo-level (scripts, CI, release docs) · **Raised:** 2026-10-28 (v2.6 BRD §10) · **Effort estimate:** ≈ 4 d · **Also delivers hardening item H-18** (rules-sync)
 > **Reserved pbxproj IDs:** none — scripts, workflow and docs only; no app source touched.
 > **Plan:** [`../V2_6_PLAN.md`](../V2_6_PLAN.md)
