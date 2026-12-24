@@ -662,14 +662,14 @@ final class ActionLibrary: ObservableObject {
             command: .shell("""
                 RESULT=$(pbpaste | python3 -m json.tool 2>&1)
                 if [ $? -eq 0 ]; then
-                    echo "$RESULT" | pbcopy
+                    printf '%s\\n' "$RESULT" | pbcopy
                     echo "✓ Formatted JSON copied to clipboard."
-                    echo "$RESULT" | head -20
-                    LINES=$(echo "$RESULT" | wc -l | tr -d ' ')
+                    printf '%s\\n' "$RESULT" | head -20
+                    LINES=$(printf '%s\\n' "$RESULT" | wc -l | tr -d ' ')
                     if [ "$LINES" -gt 20 ]; then echo "  … ($LINES lines total)"; fi
                 else
                     echo "⚠ Clipboard does not contain valid JSON:"
-                    echo "$RESULT"
+                    printf '%s\\n' "$RESULT"
                 fi
                 """),
             requiresPrivilege: false, isBuiltIn: true),
@@ -683,9 +683,9 @@ final class ActionLibrary: ObservableObject {
             command: .shell("""
                 TEXT=$(pbpaste)
                 if [ -z "$TEXT" ]; then echo "ℹ Clipboard is empty."; exit 0; fi
-                WORDS=$(echo "$TEXT" | wc -w | tr -d ' ')
-                CHARS=$(echo -n "$TEXT" | wc -c | tr -d ' ')
-                LINES=$(echo "$TEXT" | wc -l | tr -d ' ')
+                WORDS=$(printf '%s\\n' "$TEXT" | wc -w | tr -d ' ')
+                CHARS=$(printf '%s' "$TEXT" | wc -c | tr -d ' ')
+                LINES=$(printf '%s\\n' "$TEXT" | wc -l | tr -d ' ')
                 echo "Words:      $WORDS"
                 echo "Characters: $CHARS"
                 echo "Lines:      $LINES"
@@ -701,11 +701,11 @@ final class ActionLibrary: ObservableObject {
             command: .shell("""
                 TEXT=$(pbpaste)
                 if [ -z "$TEXT" ]; then echo "ℹ Clipboard is empty."; exit 0; fi
-                SORTED=$(echo "$TEXT" | sort)
-                echo "$SORTED" | pbcopy
-                LINES=$(echo "$SORTED" | wc -l | tr -d ' ')
+                SORTED=$(printf '%s\\n' "$TEXT" | sort)
+                printf '%s\\n' "$SORTED" | pbcopy
+                LINES=$(printf '%s\\n' "$SORTED" | wc -l | tr -d ' ')
                 echo "✓ $LINES lines sorted and copied to clipboard."
-                echo "$SORTED" | head -10
+                printf '%s\\n' "$SORTED" | head -10
                 if [ "$LINES" -gt 10 ]; then echo "  … ($LINES lines total)"; fi
                 """),
             requiresPrivilege: false, isBuiltIn: true),
@@ -887,15 +887,12 @@ final class ActionLibrary: ObservableObject {
                 if [ -z "$TEXT" ]; then echo "ℹ Clipboard is empty."; exit 0; fi
                 OUT="$HOME/Desktop/qrcode_$(date +%Y%m%d_%H%M%S).png"
                 if python3 -c "import qrcode" 2>/dev/null; then
-                    python3 -c "
-                import qrcode
-                img = qrcode.make('$(echo "$TEXT" | sed "s/'/\\\\'/g")')
-                img.save('$OUT')
-                "
+                    # The text goes in on stdin, never into the program's source.
+                    printf '%s' "$TEXT" | python3 -c 'import sys, qrcode; qrcode.make(sys.stdin.buffer.read().decode("utf-8")).save(sys.argv[1])' "$OUT"
                     echo "✓ QR code saved to Desktop."
                     echo "  Content: ${TEXT:0:60}…"
                 elif which qrencode > /dev/null 2>&1; then
-                    echo "$TEXT" | qrencode -o "$OUT" -s 10
+                    printf '%s\\n' "$TEXT" | qrencode -o "$OUT" -s 10
                     echo "✓ QR code saved to Desktop."
                 else
                     echo "⚠ No QR generator found."
@@ -915,7 +912,7 @@ final class ActionLibrary: ObservableObject {
                 TEXT=$(pbpaste)
                 if [ -z "$TEXT" ]; then echo "ℹ Clipboard is empty."; exit 0; fi
                 ENCODED=$(python3 -c "import urllib.parse, sys; print(urllib.parse.quote(sys.stdin.read().strip()))" <<< "$TEXT")
-                echo -n "$ENCODED" | pbcopy
+                printf '%s' "$ENCODED" | pbcopy
                 echo "✓ URL-encoded text copied to clipboard."
                 echo "  $ENCODED"
                 """),
@@ -931,7 +928,7 @@ final class ActionLibrary: ObservableObject {
                 TEXT=$(pbpaste)
                 if [ -z "$TEXT" ]; then echo "ℹ Clipboard is empty."; exit 0; fi
                 DECODED=$(python3 -c "import urllib.parse, sys; print(urllib.parse.unquote(sys.stdin.read().strip()))" <<< "$TEXT")
-                echo -n "$DECODED" | pbcopy
+                printf '%s' "$DECODED" | pbcopy
                 echo "✓ URL-decoded text copied to clipboard."
                 echo "  $DECODED"
                 """),
@@ -946,8 +943,8 @@ final class ActionLibrary: ObservableObject {
             command: .shell("""
                 TEXT=$(pbpaste)
                 if [ -z "$TEXT" ]; then echo "ℹ Clipboard is empty."; exit 0; fi
-                ENCODED=$(echo -n "$TEXT" | base64)
-                echo -n "$ENCODED" | pbcopy
+                ENCODED=$(printf '%s' "$TEXT" | base64)
+                printf '%s' "$ENCODED" | pbcopy
                 echo "✓ Base64-encoded text copied to clipboard."
                 echo "  ${ENCODED:0:80}…"
                 """),
@@ -962,9 +959,9 @@ final class ActionLibrary: ObservableObject {
             command: .shell("""
                 TEXT=$(pbpaste)
                 if [ -z "$TEXT" ]; then echo "ℹ Clipboard is empty."; exit 0; fi
-                DECODED=$(echo "$TEXT" | base64 --decode 2>&1)
+                DECODED=$(printf '%s\\n' "$TEXT" | base64 --decode 2>&1)
                 if [ $? -eq 0 ]; then
-                    echo -n "$DECODED" | pbcopy
+                    printf '%s' "$DECODED" | pbcopy
                     echo "✓ Base64-decoded text copied to clipboard."
                     echo "  ${DECODED:0:200}"
                 else
@@ -984,12 +981,12 @@ final class ActionLibrary: ObservableObject {
                 if [ -z "$TEXT" ]; then echo "ℹ Clipboard is empty."; exit 0; fi
                 RESULT=$(python3 -c "import json, sys; data=json.load(sys.stdin); print(json.dumps(data, separators=(',',':')))" <<< "$TEXT" 2>&1)
                 if [ $? -eq 0 ]; then
-                    echo -n "$RESULT" | pbcopy
+                    printf '%s' "$RESULT" | pbcopy
                     echo "✓ Minified JSON copied to clipboard."
                     echo "  ${RESULT:0:120}…"
                 else
                     echo "⚠ Clipboard does not contain valid JSON:"
-                    echo "$RESULT"
+                    printf '%s\\n' "$RESULT"
                 fi
                 """),
             requiresPrivilege: false, isBuiltIn: true),
@@ -1003,7 +1000,7 @@ final class ActionLibrary: ObservableObject {
             command: .shell("""
                 TEXT=$(pbpaste)
                 if [ -z "$TEXT" ]; then echo "ℹ Clipboard is empty."; exit 0; fi
-                echo -n "$TEXT" | tr '[:lower:]' '[:upper:]' | pbcopy
+                printf '%s' "$TEXT" | tr '[:lower:]' '[:upper:]' | pbcopy
                 echo "✓ Clipboard text converted to UPPERCASE."
                 """),
             requiresPrivilege: false, isBuiltIn: true),
@@ -1017,7 +1014,7 @@ final class ActionLibrary: ObservableObject {
             command: .shell("""
                 TEXT=$(pbpaste)
                 if [ -z "$TEXT" ]; then echo "ℹ Clipboard is empty."; exit 0; fi
-                echo -n "$TEXT" | tr '[:upper:]' '[:lower:]' | pbcopy
+                printf '%s' "$TEXT" | tr '[:upper:]' '[:lower:]' | pbcopy
                 echo "✓ Clipboard text converted to lowercase."
                 """),
             requiresPrivilege: false, isBuiltIn: true),
@@ -1031,10 +1028,10 @@ final class ActionLibrary: ObservableObject {
             command: .shell("""
                 TEXT=$(pbpaste)
                 if [ -z "$TEXT" ]; then echo "ℹ Clipboard is empty."; exit 0; fi
-                BEFORE=$(echo "$TEXT" | wc -l | tr -d ' ')
-                RESULT=$(echo "$TEXT" | awk '!seen[$0]++')
-                AFTER=$(echo "$RESULT" | wc -l | tr -d ' ')
-                echo "$RESULT" | pbcopy
+                BEFORE=$(printf '%s\\n' "$TEXT" | wc -l | tr -d ' ')
+                RESULT=$(printf '%s\\n' "$TEXT" | awk '!seen[$0]++')
+                AFTER=$(printf '%s\\n' "$RESULT" | wc -l | tr -d ' ')
+                printf '%s\\n' "$RESULT" | pbcopy
                 REMOVED=$((BEFORE - AFTER))
                 echo "✓ Removed $REMOVED duplicate lines ($BEFORE → $AFTER)."
                 """),
@@ -1049,7 +1046,7 @@ final class ActionLibrary: ObservableObject {
             command: .shell("""
                 TEXT=$(pbpaste)
                 if [ -z "$TEXT" ]; then echo "ℹ Clipboard is empty."; exit 0; fi
-                echo -n "$TEXT" | pbcopy
+                printf '%s' "$TEXT" | pbcopy
                 echo "✓ Clipboard converted to plain text."
                 """),
             requiresPrivilege: false, isBuiltIn: true),
@@ -1063,8 +1060,8 @@ final class ActionLibrary: ObservableObject {
             command: .shell("""
                 TEXT=$(pbpaste)
                 if [ -z "$TEXT" ]; then echo "ℹ Clipboard is empty."; exit 0; fi
-                HASH=$(echo -n "$TEXT" | shasum -a 256 | awk '{print $1}')
-                echo -n "$HASH" | pbcopy
+                HASH=$(printf '%s' "$TEXT" | shasum -a 256 | awk '{print $1}')
+                printf '%s' "$HASH" | pbcopy
                 echo "✓ SHA-256 hash copied to clipboard:"
                 echo "  $HASH"
                 """),

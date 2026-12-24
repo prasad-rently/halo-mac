@@ -444,23 +444,29 @@ struct MenuBarHeader: View {
 
 struct MenuBarMetricsSection: View {
     @EnvironmentObject var appState: AppState
+    @AppStorage("menuBarShowCPU") private var showCPU = true
+    @AppStorage("menuBarShowRAM") private var showRAM = true
 
     var body: some View {
         HStack(spacing: 10) {
-            MenuBarRingCard(
-                value: appState.cpuUsage,
-                label: String(format: "%.0f%%", appState.cpuUsage * 100),
-                subtitle: "CPU",
-                color: .haloAccent
-            )
-            MenuBarRingCard(
-                value: appState.ramUsage,
-                label: String(format: "%.0f%%", appState.ramUsage * 100),
-                subtitle: "RAM",
-                color: appState.ramUsage > 0.8 ? .haloAmber : .haloPurple
-            )
+            if showCPU {
+                MenuBarRingCard(
+                    value: appState.cpuUsage,
+                    label: String(format: "%.0f%%", appState.cpuUsage * 100),
+                    subtitle: "CPU",
+                    color: .haloAccent
+                )
+            }
+            if showRAM {
+                MenuBarRingCard(
+                    value: appState.ramUsage,
+                    label: String(format: "%.0f%%", appState.ramUsage * 100),
+                    subtitle: "RAM",
+                    color: appState.ramUsage > 0.8 ? .haloAmber : .haloPurple
+                )
+            }
         }
-        .padding(12)
+        .padding(showCPU || showRAM ? 12 : 0)
     }
 }
 
