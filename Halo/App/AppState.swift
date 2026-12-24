@@ -438,8 +438,9 @@ final class AppState: ObservableObject {
     }
 
     private func restoreClipboardHistory() {
-        clipboardItems = clipboardStore.load()
-        dismissedClipboardIDs = clipboardStore.dismissedIDs()
+        let dismissed = clipboardStore.dismissedIDs()
+        dismissedClipboardIDs = dismissed
+        clipboardItems = clipboardStore.load().filter { !dismissed.contains($0.id) }
         clipboardRestored = true
         // Saves are asynchronous: make sure the last one lands before the app exits.
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification,
