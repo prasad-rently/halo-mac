@@ -71,6 +71,8 @@ final class ClipboardHistoryStore: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.halo.mac.clipboard-history", qos: .utility)
     /// Set when saved history exists but can't be read: saving would destroy it. Queue-confined.
     private var writesDisabled = false
+    /// Entries whose image file is there but can't be read right now: saved back as they were. Queue-confined.
+    private var unreadableImages: [Entry] = []
 
     init(directory: URL, maxImageBytes: Int = 100_000_000, maxTotalImageBytes: Int = 500_000_000) {
         self.directory = directory
@@ -131,6 +133,7 @@ final class ClipboardHistoryStore: @unchecked Sendable {
                 try? fm.removeItem(at: self.directory.appendingPathComponent(name))
             }
             self.writesDisabled = false
+            self.unreadableImages = []
         }
     }
 
@@ -162,6 +165,7 @@ final class ClipboardHistoryStore: @unchecked Sendable {
                 NSLog("Halo: clipboard history can't be read; leaving it untouched")
                 return []
             }
+            unreadableImages = []
             let decoded = try? JSONDecoder().decode([Lossy].self, from: data)
             if decoded == nil || decoded?.contains(where: { $0.entry == nil }) == true {
                 // Keep a copy of anything we can't read so the next save can't destroy it.
@@ -182,7 +186,7 @@ final class ClipboardHistoryStore: @unchecked Sendable {
         case .image:
             let file = imagesURL.appendingPathComponent(e.id.uuidString)
             guard let d = try? Data(contentsOf: file) else {
-                if FileManager.default.fileExists(atPath: file.path) { writesDisabled = true }
+                if FileManager.default.fileExists(atPath: file.path) { unreadableImages.append(e) }
                 return nil
             }
             content = .image(d, metadata: e.value)
@@ -234,6 +238,10 @@ final class ClipboardHistoryStore: @unchecked Sendable {
                 entries.append(Entry(id: item.id, kind: kind, value: value, language: language,
                                      copiedDate: item.copiedDate, sourceApp: item.sourceApp,
                                      isPinned: item.isPinned, syncedFrom: item.syncedFrom))
+            }
+            for e in unreadableImages {
+                keptImages.insert(e.id)
+                entries.append(e)
             }
             try JSONEncoder().encode(entries).write(to: indexURL, options: .atomic)
             try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: indexURL.path)
