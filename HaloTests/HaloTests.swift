@@ -6213,6 +6213,23 @@ struct ClipboardHistoryStoreTests {
         #expect(ClipboardHistoryStore(directory: dir).load().map(\.preview) == ["precious"])
     }
 
+    @Test("An unreadable image is kept, and doesn't stop other saves")
+    func unreadableImage() throws {
+        let dir = tempDir()
+        let first = ClipboardHistoryStore(directory: dir)
+        let picture = ClipboardItem(content: .image(Data([9, 9, 9]), metadata: "1×1 px"))
+        first.save([picture])
+        first.flush()
+        let file = dir.appendingPathComponent("images").appendingPathComponent(picture.id.uuidString)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: file.path)
+        let second = ClipboardHistoryStore(directory: dir)
+        #expect(second.load().isEmpty)
+        second.save([ClipboardItem(content: .text("later"))])
+        second.flush()
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+        #expect(ClipboardHistoryStore(directory: dir).load().count == 2)
+    }
+
     @Test("One bad entry doesn't hide the rest, and Clear removes the set-aside copy")
     func badEntry() throws {
         let dir = tempDir()
