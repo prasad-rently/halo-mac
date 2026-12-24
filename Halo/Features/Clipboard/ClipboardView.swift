@@ -65,7 +65,11 @@ struct ClipboardView: View {
         .onChange(of: viewModel.pinToggleRequest) { item in
             if let item { appState.togglePinClipboard(item) }
         }
-        .onChange(of: viewModel.clearAllRequest) { newVal in if newVal { appState.clearAllClipboard() } }
+        .onChange(of: viewModel.clearAllRequest) { newVal in
+            guard newVal else { return }
+            appState.clearAllClipboard()
+            viewModel.clearAllRequest = false
+        }
     }
 }
 
@@ -82,6 +86,7 @@ final class ClipboardViewModel: ObservableObject {
     @Published var deleteRequest: ClipboardItem? = nil
     @Published var pinToggleRequest: ClipboardItem? = nil
     @Published var clearAllRequest: Bool = false
+    @Published var confirmingClearAll: Bool = false
 
     weak var appState: AppState?
 
@@ -308,7 +313,12 @@ struct ClipboardItemList: View {
                     .foregroundColor(.haloText)
                 Spacer()
                 HaloGhostButton("Clear All", icon: "trash") {
-                    viewModel.clearAllRequest = true
+                    viewModel.confirmingClearAll = true
+                }
+                .confirmationDialog("Clear all clipboard history?", isPresented: $viewModel.confirmingClearAll) {
+                    Button("Clear History", role: .destructive) { viewModel.clearAllRequest = true }
+                } message: {
+                    Text("This removes every saved item, including pinned ones. It can't be undone.")
                 }
             }
             .padding(.horizontal, 18)
