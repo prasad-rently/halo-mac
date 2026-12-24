@@ -94,59 +94,38 @@ actor PortScanner {
         guard result.launchFailure == nil else { return [] }
         let output = result.standardOutput
 
+        return Self.parse(result.standardOutput).map { entry in
+            PortEntry(id: entry.id, pid: entry.pid, processName: entry.processName,
+                      processPath: getProcessPath(pid: entry.pid), port: entry.port,
+                      protocolType: entry.protocolType, state: entry.state)
+        }
+    }
+
+    /// Parses `lsof -i` output. TCP rows end with a state such as `(LISTEN)`, UDP rows don't,
+    /// so the address is the last field that isn't a state. Process paths are filled in later.
+    static func parse(_ output: String) -> [PortEntry] {
         var entries: [PortEntry] = []
         let lines = output.components(separatedBy: "\n")
 
         for line in lines.dropFirst() {  // skip header
-            let parts = line.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
-            guard parts.count >= 9 else { continue }
-
-            let processName = parts[0]
-            let pidString = parts[1]
-            guard let pid = Int32(pidString) else { continue }
-
-            // Determine protocol from TYPE column (index 4 or 7)
-            let protocolType: String
-            if parts.contains("IPv4") || parts.contains("IPv6") {
-                protocolType = parts.contains(where: { $0.uppercased().contains("UDP") }) ? "UDP" : "TCP"
-            } else {
-                protocolType = "TCP"
+            var parts = line.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
+            var state = "LISTEN"
+            if let last = parts.last, last.hasPrefix("("), last.hasSuffix(")") {
+                state = String(last.dropFirst().dropLast())
+                parts.removeLast()
             }
+            guard parts.count >= 9, let pid = Int32(parts[1]) else { continue }
 
-            // NAME column is the last field, format: "hostname:port" or "*:port"
-            let nameField = parts.last ?? ""
+            // NODE column says TCP or UDP
+            let protocolType = parts[7].uppercased() == "UDP" ? "UDP" : "TCP"
 
-            // Extract port number from the NAME field
-            let port: Int
-            if let colonIndex = nameField.lastIndex(of: ":") {
-                let portStr = String(nameField[nameField.index(after: colonIndex)...])
-                port = Int(portStr) ?? 0
-            } else {
-                continue
-            }
+            // NAME is "host:port", or "local->remote" for a connected socket: we want the local port
+            let local = parts[8].components(separatedBy: "->")[0]
+            guard let colon = local.lastIndex(of: ":"),
+                  let port = Int(local[local.index(after: colon)...]), port > 0 else { continue }
 
-            guard port > 0 else { continue }
-
-            // Determine state — look for (LISTEN), (ESTABLISHED), etc.
-            let state: String
-            if let stateField = parts.last(where: { $0.hasPrefix("(") && $0.hasSuffix(")") }) {
-                state = String(stateField.dropFirst().dropLast())
-            } else {
-                state = "LISTEN"
-            }
-
-            // Try to get the process path via /proc or ps
-            let processPath = getProcessPath(pid: pid)
-
-            entries.append(PortEntry(
-                id: UUID(),
-                pid: pid,
-                processName: processName,
-                processPath: processPath,
-                port: port,
-                protocolType: protocolType,
-                state: state
-            ))
+            entries.append(PortEntry(id: UUID(), pid: pid, processName: parts[0], processPath: nil,
+                                     port: port, protocolType: protocolType, state: state))
         }
 
         return entries
