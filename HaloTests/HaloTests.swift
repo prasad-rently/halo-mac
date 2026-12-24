@@ -6413,6 +6413,62 @@ struct ClipboardHistoryStoreTests {
         #expect(try FileManager.default.contentsOfDirectory(atPath: dir.appendingPathComponent("images").path).isEmpty)
     }
 
+    @Test("The cap evicts the oldest unpinned item, never a pinned one")
+    func trim() {
+        let items = [ClipboardItem(content: .text("new")), ClipboardItem(content: .text("mid")),
+                     ClipboardItem(content: .text("old pinned"), isPinned: true)]
+        #expect(ClipboardHistoryStore.trimmed(items, cap: 2).map(\.preview) == ["new", "old pinned"])
+    }
+
+    @Test("A late item is placed by date")
+    func lateArrival() {
+        let new = ClipboardItem(content: .text("new"), copiedDate: Date(timeIntervalSince1970: 300))
+        let old = ClipboardItem(content: .text("old"), copiedDate: Date(timeIntervalSince1970: 100))
+        let late = ClipboardItem(content: .text("late"), copiedDate: Date(timeIntervalSince1970: 200))
+        #expect(ClipboardHistoryStore.inserting(late, into: [new, old]).map(\.preview) == ["new", "late", "old"])
+    }
+
+    @Test("Deleted ids survive a relaunch, and Clear keeps them")
+    func dismissed() {
+        let dir = tempDir(), id = UUID()
+        let store = ClipboardHistoryStore(directory: dir)
+        store.dismiss([id])
+        store.clear()
+        store.flush()
+        #expect(ClipboardHistoryStore(directory: dir).dismissedIDs() == [id])
+    }
+
+    @Test("A history file that can't be read is never overwritten")
+    func unreadable() throws {
+        let dir = tempDir()
+        let first = ClipboardHistoryStore(directory: dir)
+        first.save([ClipboardItem(content: .text("precious"))])
+        first.flush()
+        let index = dir.appendingPathComponent("history.json")
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: index.path)
+        let second = ClipboardHistoryStore(directory: dir)
+        #expect(second.load().isEmpty)
+        second.save([])
+        second.flush()
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: index.path)
+        #expect(ClipboardHistoryStore(directory: dir).load().map(\.preview) == ["precious"])
+    }
+
+    @Test("One bad entry doesn't hide the rest, and Clear removes the set-aside copy")
+    func badEntry() throws {
+        let dir = tempDir()
+        let store = ClipboardHistoryStore(directory: dir)
+        store.save([ClipboardItem(content: .text("good"))])
+        store.flush()
+        let index = dir.appendingPathComponent("history.json")
+        let json = try String(contentsOf: index, encoding: .utf8)
+        try Data(("[{\"bad\":1}," + json.dropFirst()).utf8).write(to: index)
+        #expect(store.load().map(\.preview) == ["good"])
+        store.clear()
+        store.flush()
+        #expect(try FileManager.default.contentsOfDirectory(atPath: dir.path).isEmpty)
+    }
+
     @Test("Oversized images are skipped; other items are kept")
     func imageCap() {
         let store = ClipboardHistoryStore(directory: tempDir(), maxImageBytes: 4)
