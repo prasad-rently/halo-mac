@@ -69,7 +69,13 @@ final class AppState: ObservableObject {
     @Published var totalCleanableBytes: Int64 = 0
 
     // MARK: Clipboard State
-    @Published var clipboardItems: [ClipboardItem] = []
+    @Published var clipboardItems: [ClipboardItem] = [] {
+        didSet { if clipboardRestored { clipboardStore.save(clipboardItems) } }
+    }
+    /// Off while loading, so restoring can never write over what is on disk.
+    private var clipboardRestored = false
+    private var dismissedClipboardIDs: Set<UUID> = []
+    private let clipboardStore = ClipboardHistoryStore.shared
 
     // MARK: Recent Activity
     @Published var recentActivities: [ActivityEvent] = []
@@ -152,6 +158,7 @@ final class AppState: ObservableObject {
         // Mock/sample clipboard seed data disabled — real history now comes only
         // from ClipboardMonitor picking up actual pasteboard changes.
         // loadClipboardHistory()
+        restoreClipboardHistory()
         startClipboardMonitoring()
         startClipboardSync()
         setupHotkeys()
@@ -430,6 +437,19 @@ final class AppState: ObservableObject {
         clipboardItems = ClipboardItem.sampleItems
     }
 
+    private func restoreClipboardHistory() {
+        let dismissed = clipboardStore.dismissedIDs()
+        dismissedClipboardIDs = dismissed
+        clipboardItems = clipboardStore.load().filter { !dismissed.contains($0.id) }
+        clipboardRestored = true
+        // Saves are asynchronous: make sure the last one lands before the app exits.
+        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification,
+                                               object: nil, queue: .main) { [weak self, clipboardStore] _ in
+            MainActor.assumeIsolated { self?.clipboardMonitor?.poll() }   // a copy made just before quitting
+            clipboardStore.flush()
+        }
+    }
+
     private func startClipboardMonitoring() {
         let monitor = ClipboardMonitor { [weak self] item in
             guard let self else { return }
@@ -458,9 +478,9 @@ final class AppState: ObservableObject {
     /// Insert a synced remote item into history only (D9 — never touch the live
     /// pasteboard), deduped by id, respecting the 500 cap.
     func receiveSyncedClipboardItem(_ item: ClipboardItem) {
-        guard !clipboardItems.contains(where: { $0.id == item.id }) else { return }
-        clipboardItems.insert(item, at: 0)
-        if clipboardItems.count > 500 { clipboardItems.removeLast() }
+        guard !dismissedClipboardIDs.contains(item.id),
+              !clipboardItems.contains(where: { $0.id == item.id }) else { return }
+        clipboardItems = ClipboardHistoryStore.inserting(item, into: clipboardItems)
     }
 
     private func setupHotkeys() {
@@ -531,15 +551,22 @@ final class AppState: ObservableObject {
     }
 
     func addClipboardItem(_ item: ClipboardItem) {
-        clipboardItems.insert(item, at: 0)
-        if clipboardItems.count > 500 { clipboardItems.removeLast() }
+        clipboardItems = ClipboardHistoryStore.trimmed([item] + clipboardItems)
     }
 
     func deleteClipboardItem(_ item: ClipboardItem) {
+        dismissClipboard([item.id])
         clipboardItems.removeAll { $0.id == item.id }
     }
 
+    private func dismissClipboard(_ ids: [UUID]) {
+        dismissedClipboardIDs.formUnion(ids)
+        clipboardStore.dismiss(ids)
+    }
+
     func clearAllClipboard() {
+        dismissClipboard(clipboardItems.map(\.id))
+        clipboardStore.clear()
         clipboardItems.removeAll()
     }
 

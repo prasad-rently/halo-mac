@@ -284,6 +284,7 @@ struct SettingsView: View {
     @State private var shareFailure: String?
     @AppStorage(MemoryTrendTracker.persistenceEnabledKey) private var memoryTrendPersistence = false
     @AppStorage("clipboardHistoryLimit") private var clipboardLimit = 200
+    @State private var confirmClearClipboard = false
     // P3-12: thresholds
     @AppStorage("alertCPUThreshold")    private var alertCPUThreshold: Double = 0.85
     @AppStorage("alertRAMThreshold")    private var alertRAMThreshold: Double = 0.85
@@ -467,7 +468,12 @@ struct SettingsView: View {
             Form {
                 Section("History") {
                     Stepper("Keep \(clipboardLimit) items", value: $clipboardLimit, in: 50...500, step: 50)
-                    Button("Clear All History Now", role: .destructive) {}
+                    Button("Clear All History Now", role: .destructive) { confirmClearClipboard = true }
+                        .confirmationDialog("Clear all clipboard history?", isPresented: $confirmClearClipboard) {
+                            Button("Clear History", role: .destructive) { appState.clearAllClipboard() }
+                        } message: {
+                            Text("This removes every saved item, including pinned ones. It can't be undone.")
+                        }
                 }
                 Section("Quick Picker Shortcut") {
                     HStack {

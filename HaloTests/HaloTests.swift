@@ -6378,3 +6378,129 @@ struct CleanupViewModelTests {
         #expect(!vm.rescanIfStale(maxAge: 60))            // just scanned → not due
     }
 }
+
+@Suite("Clipboard history persistence")
+struct ClipboardHistoryStoreTests {
+    private func tempDir() -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("clip-\(UUID().uuidString)")
+    }
+
+    @Test("Every content kind survives a relaunch, in order, with its metadata")
+    func roundTrip() {
+        let dir = tempDir()
+        let items = [
+            ClipboardItem(content: .text("hello"), sourceApp: "Notes", isPinned: true),
+            ClipboardItem(content: .url(URL(string: "https://example.com/a?b=1")!)),
+            ClipboardItem(content: .code("let a = 1\nvar b = 2", language: "swift")),
+            ClipboardItem(content: .image(Data([1, 2, 3]), metadata: "1×1 px"), syncedFrom: "Pixel"),
+            ClipboardItem(content: .color(hex: "#FF0000"))
+        ]
+        let first = ClipboardHistoryStore(directory: dir)
+        first.save(items)
+        first.flush()
+        #expect(ClipboardHistoryStore(directory: dir).load() == items)
+    }
+
+    @Test("Deleting and clearing also remove the image bytes")
+    func removal() throws {
+        let dir = tempDir()
+        let image = ClipboardItem(content: .image(Data([9]), metadata: nil))
+        let store = ClipboardHistoryStore(directory: dir)
+        store.save([image])
+        store.save([])
+        store.flush()
+        #expect(store.load().isEmpty)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: dir.appendingPathComponent("images").path).isEmpty)
+    }
+
+    @Test("The cap evicts the oldest unpinned item, never a pinned one")
+    func trim() {
+        let items = [ClipboardItem(content: .text("new")), ClipboardItem(content: .text("mid")),
+                     ClipboardItem(content: .text("old pinned"), isPinned: true)]
+        #expect(ClipboardHistoryStore.trimmed(items, cap: 2).map(\.preview) == ["new", "old pinned"])
+    }
+
+    @Test("A late item is placed by date")
+    func lateArrival() {
+        let new = ClipboardItem(content: .text("new"), copiedDate: Date(timeIntervalSince1970: 300))
+        let old = ClipboardItem(content: .text("old"), copiedDate: Date(timeIntervalSince1970: 100))
+        let late = ClipboardItem(content: .text("late"), copiedDate: Date(timeIntervalSince1970: 200))
+        #expect(ClipboardHistoryStore.inserting(late, into: [new, old]).map(\.preview) == ["new", "late", "old"])
+    }
+
+    @Test("Deleted ids survive a relaunch, and Clear keeps them")
+    func dismissed() {
+        let dir = tempDir(), id = UUID()
+        let store = ClipboardHistoryStore(directory: dir)
+        store.dismiss([id])
+        store.clear()
+        store.flush()
+        #expect(ClipboardHistoryStore(directory: dir).dismissedIDs() == [id])
+    }
+
+    @Test("A history file that can't be read is never overwritten")
+    func unreadable() throws {
+        let dir = tempDir()
+        let first = ClipboardHistoryStore(directory: dir)
+        first.save([ClipboardItem(content: .text("precious"))])
+        first.flush()
+        let index = dir.appendingPathComponent("history.json")
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: index.path)
+        let second = ClipboardHistoryStore(directory: dir)
+        #expect(second.load().isEmpty)
+        second.save([])
+        second.flush()
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: index.path)
+        #expect(ClipboardHistoryStore(directory: dir).load().map(\.preview) == ["precious"])
+    }
+
+    @Test("An unreadable image is kept, and doesn't stop other saves")
+    func unreadableImage() throws {
+        let dir = tempDir()
+        let first = ClipboardHistoryStore(directory: dir)
+        let picture = ClipboardItem(content: .image(Data([9, 9, 9]), metadata: "1×1 px"))
+        first.save([picture])
+        first.flush()
+        let file = dir.appendingPathComponent("images").appendingPathComponent(picture.id.uuidString)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: file.path)
+        let second = ClipboardHistoryStore(directory: dir)
+        #expect(second.load().isEmpty)
+        second.save([ClipboardItem(content: .text("later"))])
+        second.flush()
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+        #expect(ClipboardHistoryStore(directory: dir).load().count == 2)
+    }
+
+    @Test("One bad entry doesn't hide the rest, and Clear removes the set-aside copy")
+    func badEntry() throws {
+        let dir = tempDir()
+        let store = ClipboardHistoryStore(directory: dir)
+        store.save([ClipboardItem(content: .text("good"))])
+        store.flush()
+        let index = dir.appendingPathComponent("history.json")
+        let json = try String(contentsOf: index, encoding: .utf8)
+        try Data(("[{\"bad\":1}," + json.dropFirst()).utf8).write(to: index)
+        #expect(store.load().map(\.preview) == ["good"])
+        store.clear()
+        store.flush()
+        #expect(try FileManager.default.contentsOfDirectory(atPath: dir.path).isEmpty)
+    }
+
+    @Test("Oversized images are skipped; other items are kept")
+    func imageCap() {
+        let store = ClipboardHistoryStore(directory: tempDir(), maxImageBytes: 4)
+        store.save([ClipboardItem(content: .image(Data(count: 5), metadata: nil)),
+                    ClipboardItem(content: .text("kept"))])
+        #expect(store.load().map(\.preview) == ["kept"])
+    }
+
+    @Test("An unreadable history file is set aside, not overwritten")
+    func corruptFile() throws {
+        let dir = tempDir()
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try Data("not json".utf8).write(to: dir.appendingPathComponent("history.json"))
+        #expect(ClipboardHistoryStore(directory: dir).load().isEmpty)
+        let names = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+        #expect(names.contains { $0.hasPrefix("history.corrupt-") })
+    }
+}
