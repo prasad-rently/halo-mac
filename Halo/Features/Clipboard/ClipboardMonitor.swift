@@ -41,6 +41,220 @@ enum ClipboardPrivacy {
     }
 }
 
+// MARK: - Clipboard history persistence
+
+/// Keeps clipboard history across launches: `history.json` holds the entries, image bytes sit in
+/// `images/<item id>` so that a new copy doesn't rewrite every stored screenshot.
+///
+/// Files are owner-only (0600 / 0700) but not encrypted. Items the source app marked as secret never
+/// get here (see `ClipboardPrivacy`). Removed entries are deleted outright, not trashed: this is
+/// Halo's own data, and a "deleted" clipboard secret must not survive in the Trash.
+final class ClipboardHistoryStore: @unchecked Sendable {
+    static let shared = ClipboardHistoryStore(directory: defaultDirectory)
+
+    static var defaultDirectory: URL {
+        // Unit and UI test runs launch the real app; keep them away from the user's history.
+        let env = ProcessInfo.processInfo.environment
+        if env["XCTestConfigurationFilePath"] != nil || ProcessInfo.processInfo.arguments.contains("-uiTesting") {
+            return FileManager.default.temporaryDirectory
+                .appendingPathComponent("HaloClipboardTests-\(ProcessInfo.processInfo.processIdentifier)")
+        }
+        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Halo/clipboard")
+    }
+
+    /// Largest single image kept on disk, and the total across all images.
+    let maxImageBytes: Int
+    let maxTotalImageBytes: Int
+
+    private let directory: URL
+    private let queue = DispatchQueue(label: "com.halo.mac.clipboard-history", qos: .utility)
+    /// Set when saved history exists but can't be read: saving would destroy it. Queue-confined.
+    private var writesDisabled = false
+    /// Entries whose image file is there but can't be read right now: saved back as they were. Queue-confined.
+    private var unreadableImages: [Entry] = []
+
+    init(directory: URL, maxImageBytes: Int = 100_000_000, maxTotalImageBytes: Int = 500_000_000) {
+        self.directory = directory
+        self.maxImageBytes = maxImageBytes
+        self.maxTotalImageBytes = maxTotalImageBytes
+    }
+
+    private var indexURL: URL { directory.appendingPathComponent("history.json") }
+    private var imagesURL: URL { directory.appendingPathComponent("images") }
+    private var dismissedURL: URL { directory.appendingPathComponent("dismissed.json") }
+
+    /// Decodes to `nil` instead of failing the whole file over one bad entry.
+    private struct Lossy: Decodable {
+        let entry: Entry?
+        init(from decoder: Decoder) throws { entry = try? Entry(from: decoder) }
+    }
+
+    /// Drops the oldest unpinned items beyond `cap`; pinned items are never evicted.
+    static func trimmed(_ items: [ClipboardItem], cap: Int = 500) -> [ClipboardItem] {
+        var result = items
+        while result.count > cap, let i = result.lastIndex(where: { !$0.isPinned }) { result.remove(at: i) }
+        return result
+    }
+
+    /// Places an item that arrived late (synced from another device) by its date, not on top.
+    static func inserting(_ item: ClipboardItem, into items: [ClipboardItem], cap: Int = 500) -> [ClipboardItem] {
+        var result = items
+        result.insert(item, at: result.firstIndex { $0.copiedDate < item.copiedDate } ?? result.endIndex)
+        return trimmed(result, cap: cap)
+    }
+
+    /// Items the user deleted, so that sync can't bring them back. Keeps the newest 2000.
+    func dismiss(_ ids: [UUID]) {
+        queue.async {
+            let all = Array((self.readDismissed() + ids).suffix(2000))
+            do {
+                try FileManager.default.createDirectory(at: self.directory, withIntermediateDirectories: true,
+                                                        attributes: [.posixPermissions: 0o700])
+                try JSONEncoder().encode(all).write(to: self.dismissedURL, options: .atomic)
+            } catch {
+                NSLog("Halo: could not save deleted clipboard ids: %@", error.localizedDescription)
+            }
+        }
+    }
+
+    func dismissedIDs() -> Set<UUID> { queue.sync { Set(readDismissed()) } }
+
+    private func readDismissed() -> [UUID] {
+        (try? JSONDecoder().decode([UUID].self, from: Data(contentsOf: dismissedURL))) ?? []
+    }
+
+    /// Erases every saved item, image and set-aside copy. Deleted ids are kept.
+    func clear() {
+        queue.async {
+            let fm = FileManager.default
+            let names = (try? fm.contentsOfDirectory(atPath: self.directory.path)) ?? []
+            for name in names where name != self.dismissedURL.lastPathComponent {
+                try? fm.removeItem(at: self.directory.appendingPathComponent(name))
+            }
+            self.writesDisabled = false
+            self.unreadableImages = []
+        }
+    }
+
+    private struct Entry: Codable {
+        enum Kind: String, Codable { case text, url, code, image, color }
+        let id: UUID
+        let kind: Kind
+        let value: String?          // text / url / code / color hex / image metadata
+        let language: String?
+        let copiedDate: Date
+        let sourceApp: String?
+        let isPinned: Bool
+        let syncedFrom: String?
+    }
+
+    /// Returns at once; writes happen in order on a background queue.
+    func save(_ items: [ClipboardItem]) {
+        queue.async { self.write(items) }
+    }
+
+    /// Blocks until every pending save has reached disk. Call before the process exits.
+    func flush() { queue.sync {} }
+
+    func load() -> [ClipboardItem] {
+        queue.sync {
+            guard FileManager.default.fileExists(atPath: indexURL.path) else { return [] }
+            guard let data = try? Data(contentsOf: indexURL) else {
+                writesDisabled = true
+                NSLog("Halo: clipboard history can't be read; leaving it untouched")
+                return []
+            }
+            unreadableImages = []
+            let decoded = try? JSONDecoder().decode([Lossy].self, from: data)
+            if decoded == nil || decoded?.contains(where: { $0.entry == nil }) == true {
+                // Keep a copy of anything we can't read so the next save can't destroy it.
+                let backup = directory.appendingPathComponent("history.corrupt-\(Int(Date().timeIntervalSince1970)).json")
+                try? FileManager.default.copyItem(at: indexURL, to: backup)
+            }
+            return (decoded ?? []).compactMap(\.entry).compactMap(item(from:))
+        }
+    }
+
+    private func item(from e: Entry) -> ClipboardItem? {
+        let content: ClipboardContent
+        switch e.kind {
+        case .text:  guard let v = e.value else { return nil }; content = .text(v)
+        case .url:   guard let v = e.value, let u = URL(string: v) else { return nil }; content = .url(u)
+        case .code:  guard let v = e.value else { return nil }; content = .code(v, language: e.language)
+        case .color: guard let v = e.value else { return nil }; content = .color(hex: v)
+        case .image:
+            let file = imagesURL.appendingPathComponent(e.id.uuidString)
+            guard let d = try? Data(contentsOf: file) else {
+                if FileManager.default.fileExists(atPath: file.path) { unreadableImages.append(e) }
+                return nil
+            }
+            content = .image(d, metadata: e.value)
+        }
+        return ClipboardItem(id: e.id, content: content, copiedDate: e.copiedDate, sourceApp: e.sourceApp,
+                             isPinned: e.isPinned, syncedFrom: e.syncedFrom)
+    }
+
+    private func write(_ items: [ClipboardItem]) {
+        guard !writesDisabled else { return }
+        let fm = FileManager.default
+        do {
+            try fm.createDirectory(at: imagesURL, withIntermediateDirectories: true,
+                                   attributes: [.posixPermissions: 0o700])
+            // Pinned images claim the byte budget first, then newest first (list order).
+            var budget = maxTotalImageBytes
+            var keptImages = Set<UUID>()
+            for item in items.filter(\.isPinned) + items.filter({ !$0.isPinned }) {
+                if case .image(let d, _) = item.content, d.count <= maxImageBytes, d.count <= budget {
+                    budget -= d.count
+                    keptImages.insert(item.id)
+                }
+            }
+            var entries: [Entry] = []
+            for item in items {
+                let kind: Entry.Kind
+                let value: String?
+                var language: String?
+                switch item.content {
+                case .text(let t):        kind = .text;  value = t
+                case .url(let u):         kind = .url;   value = u.absoluteString
+                case .code(let c, let l): kind = .code;  value = c; language = l
+                case .color(let hex):     kind = .color; value = hex
+                case .image(let d, let meta):
+                    guard keptImages.contains(item.id) else { continue }
+                    let file = imagesURL.appendingPathComponent(item.id.uuidString)
+                    if !fm.fileExists(atPath: file.path) {
+                        // One failed image (disk full) must not stop the rest of the save.
+                        do {
+                            try d.write(to: file, options: .atomic)
+                            try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+                        } catch {
+                            NSLog("Halo: could not save a clipboard image: %@", error.localizedDescription)
+                            continue
+                        }
+                    }
+                    kind = .image; value = meta
+                }
+                entries.append(Entry(id: item.id, kind: kind, value: value, language: language,
+                                     copiedDate: item.copiedDate, sourceApp: item.sourceApp,
+                                     isPinned: item.isPinned, syncedFrom: item.syncedFrom))
+            }
+            for e in unreadableImages {
+                keptImages.insert(e.id)
+                entries.append(e)
+            }
+            try JSONEncoder().encode(entries).write(to: indexURL, options: .atomic)
+            try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: indexURL.path)
+            for name in try fm.contentsOfDirectory(atPath: imagesURL.path)
+            where UUID(uuidString: name).map({ !keptImages.contains($0) }) ?? false {
+                try? fm.removeItem(at: imagesURL.appendingPathComponent(name))
+            }
+        } catch {
+            NSLog("Halo: could not save clipboard history: %@", error.localizedDescription)
+        }
+    }
+}
+
 // MARK: - Clipboard Monitor
 // Polls NSPasteboard every 0.8 seconds for changes.
 // In production, wraps detection in a background NSTimer via RunLoop.
