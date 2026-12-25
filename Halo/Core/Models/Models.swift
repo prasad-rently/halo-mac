@@ -154,6 +154,12 @@ enum CleanupKind: String, CaseIterable, Identifiable {
 enum CleanupPath {
     static func key(_ url: URL) -> String { url.standardizedFileURL.path }
 
+    /// True when something is at `url` — a dangling symlink counts. `fileExists` follows links,
+    /// so it reports a broken one as "gone" and a failed trash of it would be swallowed.
+    static func existsOnDisk(_ url: URL) -> Bool {
+        (try? FileManager.default.attributesOfItem(atPath: url.path)) != nil
+    }
+
     /// True when `key` is `removed` itself or lies underneath it.
     static func isCovered(_ key: String, by removed: String) -> Bool {
         key == removed || key.hasPrefix(removed.hasSuffix("/") ? removed : removed + "/")
@@ -182,18 +188,31 @@ enum CleanupPath {
 }
 
 enum CleanupReconciler {
+    /// True when `key` is in `removed`, or any ancestor folder of it is.
+    ///
+    /// Walks up the item's own path instead of scanning every removed key: Clean All on a big
+    /// cache folder removes tens of thousands of paths, and the pairwise check was
+    /// O(items x removed) — measured at ~35 s on the main thread for 20 000 files.
+    static func isRemoved(_ key: String, in removed: Set<String>) -> Bool {
+        var path = key
+        while true {
+            if removed.contains(path) { return true }
+            guard let slash = path.lastIndex(of: "/") else { return false }
+            if slash == path.startIndex { return removed.contains("/") }
+            path = String(path[..<slash])
+        }
+    }
+
     /// Removes, from every category, each item that is one of `removedKeys` or lies under one.
     /// Returns the kinds whose lists changed.
     @discardableResult
     static func apply(removedKeys: [String], to categories: inout [CleanupCategory]) -> [CleanupKind] {
         guard !removedKeys.isEmpty else { return [] }
+        let removed = Set(removedKeys)
         var changed: [CleanupKind] = []
         for i in categories.indices {
             let before = categories[i].items.count
-            categories[i].items.removeAll { item in
-                let k = CleanupPath.key(item.url)
-                return removedKeys.contains { CleanupPath.isCovered(k, by: $0) }
-            }
+            categories[i].items.removeAll { isRemoved(CleanupPath.key($0.url), in: removed) }
             if categories[i].items.count != before { changed.append(categories[i].kind) }
         }
         return changed

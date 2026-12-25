@@ -167,6 +167,18 @@ actor BrowserCleanerScanner { ... }
 try FileManager.default.trashItem(at: url, resultingItemURL: nil)
 ```
 
+> **Sanctioned exception — Lucky Draw avatar copies (F-053, owner-approved 2026-10-27).**
+> `AvatarStore` (`Halo/Core/LuckyDraw/AvatarStore.swift`) removes Halo's *own* downsampled photo copies
+> under `Application Support/Halo/luckydraw/avatars/` with `removeItem` — trashing up to 500 of them
+> would only litter the user's Trash. Every removal goes through `removeInsideRoot`, which refuses any
+> URL outside that folder — by path *and* after resolving symlinks in its parent chain, so a symlinked roster
+> folder can't redirect a delete elsewhere. **Do not copy this pattern for user content: only Halo's own
+> derived data qualifies.** (Several other modules already `removeItem` their own caches and scratch files —
+> `MemoryTrendTracker`, `RAGVectorStore`, `LocalShareServer`; this exception is the one that deletes files
+> *named by a roster file*, hence the extra containment.) (The other approved-but-not-yet-built
+> exception is F-054's "remove the exact items just trashed" — add it here, with its scope, when it is implemented.)
+> The only other `unlink` in the app is `DriveSpeedTester`'s scratch file (gotcha 19).
+
 ### All deletions require confirmation
 Show a review sheet before any destructive action. Users must explicitly confirm.
 
@@ -819,7 +831,9 @@ a branch that has not merged yet.
 | `8181`–`8200` | F-051 Lucky Draw Spinner Wheel | claimed |
 | `8201`–`8216` | F-052 Lethe ephemeral chat | claimed |
 | `8217`–`8224` | F-051 Lucky Draw follow-up pass (import, sound, draw-N) | claimed |
-| `8225`+ | — | **free — take the next block from here** |
+| `8225`–`8244` | F-053 Lucky Draw Avatars (spec `docs/specs/F-053-lucky-draw-avatars.md`; PR #54 added its files with `add_source_files.rb` → random ids, so this block is unused unless ids are hand-assigned) | claimed |
+| `8245`–`8264` | F-054 Build Artifact Cleaner (planned — spec only, `docs/specs/F-054-build-artifact-cleaner.md`) | claimed |
+| `8265`+ | — | **free — take the next block from here** |
 
 Auditing the whole batch for collisions:
 
@@ -1065,6 +1079,41 @@ ancestor, so real collisions still print.
 - **Plain HTTP is a stated trade-off (MD1)**, not an oversight: it matches what desktop serves. Android allows cleartext app-wide for LAN peers.
 - Opt-in live tests: `HaloShareInteropTests` (desktop ⇄ Swift CLI, `HALO_SHARE_CLI`), `LetheLiveInteropTests` (`HALO_LETHE_LIVE_DIR`), Kotlin `CrossImplementationTest` (`HALO_SHARE_CLI`).
 
+## Lucky Draw Avatars (F-053)
+
+`Halo/Core/LuckyDraw/Avatar{Models,Store}.swift` + `Halo/Features/LuckyDraw/Avatar{View,PickerView}.swift` · spec: `docs/specs/F-053-lucky-draw-avatars.md`
+
+Each `DrawEntry` has an optional `avatar: EntryAvatar?` — `.emoji`, `.photo(fileName:)`, and the reserved
+`.animated` / `.character` (no art ships yet, so they render as a monogram and the picker doesn't offer them).
+`nil` = a derived monogram. Per-roster `AvatarDisplayMode` (`.auto` default: avatar only where one was chosen,
+so an existing roster looks exactly as before).
+
+- **An avatar never influences a draw.** `DrawEngine`/`SpinnerAnimator` don't read these types;
+  `DrawFairnessWithAvatarsTests` pins it.
+- **Photos are copied in** (centre- or face-cropped to a 256-px JPEG, in `luckydraw/avatars/<rosterID>/<UUID>.jpg`),
+  never referenced by path. The stored file name is **untrusted input**: `AvatarFileName.isValid` (UUID + `.jpg`) at
+  decode *and* at every resolve, plus an `isInside` check — a hand-edited roster file can't point outside the folder.
+  Decode is bounded *before* it happens: 50 MB file cap, then pixel dimensions from the header (100 MP cap).
+  Nothing here touches the network; photos are not in the CSV, the report or Sentry.
+- **Unknown or invalid avatars decode to "no avatar", never an error** — a thrown error in `LuckyDrawStore.loadFromDisk`
+  moves the whole roster file to the corrupt backup (the `soundEnabled` lesson, `DrawRoster.init(from:)`).
+- **Vision (face crop) can stall.** In a test host, concurrent `VNImageRequestHandler` calls blocked forever. `AvatarStore`
+  runs it on its own GCD thread with a 4 s timeout and falls back to the centre crop; tests turn it off with `detectFaces: false`
+  (one test exercises it). **Blocking imports run on GCD, not the cooperative pool** (gotcha 20's starvation) — `importPhotoAsync`.
+- **The orphan sweep deletes files**, so it runs only after a *successful* roster read (`loadedCleanly`) — an unreadable file
+  must not make every photo look unreferenced. `LuckyDrawStoreAvatarTests.sweepIsSafe` guards it. It also treats photos named by
+  `luckyDraw.corrupt.json` (and any `luckyDraw*.json`/`.bak` beside the live file) as live — parsed leniently by
+  `LuckyDrawStore.recoveryReferences` — and **skips the sweep entirely** if such a file can't be parsed: otherwise the first
+  clean launch after a corruption would delete the photos the recovery file points at.
+- `AvatarImageCache` is a lock-based class, not `@MainActor`: the wheel's `Canvas` renderer isn't main-actor isolated, and a
+  not-yet-decoded photo must never block it. It returns another decoded size of the same photo while the right one loads.
+- Wheel: avatars stay **upright**, drawn only up to `SpinnerWheelView.avatarLimit` (40, **provisional — never measured**;
+  F-053 spike S3). Not verified at 60 fps on any machine.
+- Remove paths cascade (`removeEntry`, `clearEntries`, `deleteSelected`, "Clear all photos"). `removeEntry` reads the
+  avatar from the roster, not from the caller's possibly-stale copy (a test caught that leak).
+
+---
+
 ## Lethe — Anonymous Ephemeral Chat (F-052)
 
 `Halo/Core/Lethe/` + `Halo/Features/Lethe/` · spec: `docs/specs/F-052-lethe-ephemeral-chat.md`
@@ -1279,14 +1328,20 @@ The user's **own** Firebase ("BYOB"), configured at runtime (no bundled plist). 
     Xcode fails on a malformed `-I…/include/v5/records` index-store path (an explicit-module quirk,
     not a code error). Add it to the build recipe's flags.
 
-31. **A module's detail root must never be an unbounded stack — the "sidebar scroll lock".** Selecting a
-    module whose detail view is a bare `VStack { … }.frame(maxWidth: .infinity, maxHeight: .infinity)`
-    (an empty state: "Connect your …", "No … yet") makes `NavigationSplitView` mis-lay-out the **sidebar**
-    column: its header and storage indicator vanish, the list shifts up under the traffic lights, and it
+31. **Full-pane empty states use `.boundedEmptyState()` — the "sidebar scroll lock".** Selecting a
+    module whose detail view is a `VStack { … }.frame(maxWidth: .infinity, maxHeight: .infinity)`
+    empty state ("Connect your …", "No … yet") has made `NavigationSplitView` mis-lay-out the **sidebar**
+    column: header and storage indicator vanish, the list shifts up under the traffic lights, and it
     stops scrolling. Nothing in `SidebarView` is at fault, which is why fixes aimed there never worked.
-    It has now happened **four times** (AI Assistant `f787e9c`, Lethe `54c7884`, Messages and Expenditure
-    2026-10-27). Root every empty state with `.boundedEmptyState()` (`DesignSystem.swift`) — a `ScrollView`
-    with `minHeight`, not an infinite max-height.
+    It has happened **four times** (AI Assistant `f787e9c`, Lethe `54c7884`, Messages and Expenditure
+    2026-10-27). Root such an empty state with `.boundedEmptyState()` (`DesignSystem.swift`) — a
+    `ScrollView` with `minHeight`, not an infinite max-height. **The mechanism is empirical, not
+    proven:** other shipped views use the same unbounded frame without the symptom
+    (`ClipboardEmptyState`, `AppDetailEmptyState`, Cleanup/BrowserCleaner scanning states, Files tab
+    empty states), so this is a remedy to apply when the symptom appears, not a lint rule — and
+    "every other detail view is ScrollView-rooted" is *not* true. Not yet audited on screen:
+    Messages' connected-but-no-thread-selected pane (`SMSConsoleView.messagesColumn`) and
+    `LuckyDrawView`'s root.
 
 ---
 

@@ -24,10 +24,23 @@ struct CleanupView: View {
         .task { await browserViewModel.loadAll() }
         // Changes made outside Halo (Finder, `rm`, another app) can't be seen without a file
         // watcher; coming back to the app after a minute rescans, which is the cheap answer.
+        .onChange(of: browserViewModel.isClearing) { clearing in
+            if !clearing { Task { await viewModel.refreshAfterExternalDeletion() } }
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             if viewModel.rescanIfStale() { Task { await browserViewModel.loadAll() } }
         }
     }
+}
+
+// MARK: - Clean-All confirmation snapshot
+
+/// The set of items shown in a Clean-All confirmation dialog, frozen when it was opened.
+struct CleanAllSnapshot: Sendable {
+    let kind: CleanupKind
+    let items: [ScannedItem]
+    var bytes: Int64 { items.reduce(0) { $0 + $1.size } }
+    var formatted: String { ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file) }
 }
 
 // MARK: - ViewModel
@@ -48,9 +61,13 @@ final class CleanupViewModel: ObservableObject {
     /// Bumped by every full scan; a scan whose generation is no longer current discards its
     /// results, so a slow old scan can never overwrite a newer one (BUG-001 R8).
     private var scanGeneration = 0
-    /// Paths removed since the current full scan began. A scan that read a folder just before
-    /// the user trashed something in it would otherwise bring that row back.
-    private var removedSinceScanStart: [String] = []
+    /// Paths this model has removed, each stamped with a serial. A scan that read a folder just
+    /// before the user trashed something in it would otherwise bring that row back — but only
+    /// removals made AFTER a scan began may be filtered out of its result. A scan that began
+    /// later saw the folder as it is now, so a file that reappeared (a cache an app regenerated,
+    /// an item put back from the Trash) is real and must stay listed.
+    private var removalSerial = 0
+    private var removals: [String: Int] = [:]
 
     init(coordinator: ScanCoordinator = ScanCoordinator(), kinds: [CleanupKind] = CleanupKind.allCases) {
         self.coordinator = coordinator
@@ -67,7 +84,8 @@ final class CleanupViewModel: ObservableObject {
     func scanAll() async {
         scanGeneration += 1
         let generation = scanGeneration
-        removedSinceScanStart = []
+        removals = [:]
+        let startedAt = removalSerial
         isScanning = true
         categories = kinds.map { CleanupCategory(kind: $0) }
         await withTaskGroup(of: CleanupCategory.self) { group in
@@ -76,7 +94,7 @@ final class CleanupViewModel: ObservableObject {
             }
             for await cat in group {
                 guard generation == scanGeneration else { continue }   // superseded
-                apply(scanned: cat)
+                apply(scanned: cat, startedAt: startedAt)
             }
         }
         guard generation == scanGeneration else { return }   // the newer scan owns the flags
@@ -99,15 +117,16 @@ final class CleanupViewModel: ObservableObject {
         return true
     }
 
-    /// Replace one category's list with fresh scan results, minus anything removed since the
-    /// scan started.
-    func apply(scanned cat: CleanupCategory) {
+    /// Replace one category's list with fresh scan results, minus anything removed after the
+    /// scan began (`startedAt` is `removalSerial` when it did). The default, 0, means "began
+    /// before every removal" — the conservative reading for a result of unknown age.
+    func apply(scanned cat: CleanupCategory, startedAt: Int = 0) {
         guard let idx = categories.firstIndex(where: { $0.kind == cat.kind }) else { return }
         var fresh = cat
-        if !removedSinceScanStart.isEmpty {
-            fresh.items.removeAll { item in
-                let k = CleanupPath.key(item.url)
-                return removedSinceScanStart.contains { CleanupPath.isCovered(k, by: $0) }
+        if !removals.isEmpty {
+            let newer = Set(removals.filter { $0.value > startedAt }.keys)
+            if !newer.isEmpty {
+                fresh.items.removeAll { CleanupReconciler.isRemoved(CleanupPath.key($0.url), in: newer) }
             }
         }
         categories[idx] = fresh
@@ -116,9 +135,17 @@ final class CleanupViewModel: ObservableObject {
     /// Re-scan just these categories (after a delete), so sizes are exact without a full rescan.
     private func rescan(kinds: Set<CleanupKind>) async {
         for kind in kinds where kind != .browsers {
+            let startedAt = removalSerial
             let cat = await coordinator.scanCategory(kind)
-            apply(scanned: cat)
+            apply(scanned: cat, startedAt: startedAt)
         }
+    }
+
+    /// The Browsers pane trashes files under `~/Library/Caches` (Chrome's HTTP cache, Arc's, …)
+    /// without going through this model, so without this its rows linger in User Caches and the
+    /// moved files are missing from the Trash list — the very ghost-row bug BUG-001 is about.
+    func refreshAfterExternalDeletion() async {
+        await rescan(kinds: Set(kinds).intersection([.userCaches, .systemCaches, .trash]))
     }
 
     // MARK: Reconcile
@@ -128,7 +155,8 @@ final class CleanupViewModel: ObservableObject {
     @discardableResult
     func reconcile(removed urls: [URL]) -> [CleanupKind] {
         let keys = urls.map(CleanupPath.key)
-        removedSinceScanStart.append(contentsOf: keys)
+        removalSerial += 1
+        for k in keys { removals[k] = removalSerial }
         return CleanupReconciler.apply(removedKeys: keys, to: &categories)
     }
 
@@ -136,17 +164,27 @@ final class CleanupViewModel: ObservableObject {
     /// is already gone.
     func pruneMissing() {
         let fm = FileManager.default
-        let missing = categories.flatMap(\.items).map(\.url).filter { !fm.fileExists(atPath: $0.path) }
+        let missing = categories.flatMap(\.items).map(\.url).filter { !CleanupPath.existsOnDisk($0) }
         reconcile(removed: missing)
     }
 
     // MARK: Cleaning
 
-    /// Clean every item in the given category at once.
-    func cleanAll(for kind: CleanupKind) async {
+    /// Capture what the user is about to be asked to confirm. The snapshot is immutable: a rescan
+    /// (activation, manual, post-clean) that lands while the dialog is open changes the live list
+    /// but never what "Move to Trash" acts on. Returns nil when there is nothing to clean.
+    func beginCleanAll(for kind: CleanupKind) -> CleanAllSnapshot? {
+        pruneMissing()      // never offer to trash what is already gone
+        guard let cat = category(for: kind), !cat.items.isEmpty else { return nil }
+        return CleanAllSnapshot(kind: kind, items: cat.items)
+    }
+
+    /// Clean exactly the items the user confirmed — the snapshot, intersected with what still
+    /// exists on disk. Items a later rescan discovered are NOT included.
+    func cleanAll(confirmed snapshot: CleanAllSnapshot) async {
         pruneMissing()
-        guard let idx = categories.firstIndex(where: { $0.kind == kind }) else { return }
-        await clean(items: categories[idx].items, from: kind)
+        let stillThere = snapshot.items.filter { CleanupPath.existsOnDisk($0.url) }
+        await clean(items: stillThere, from: snapshot.kind)
     }
 
     /// Clean a single item — called from the per-row trash button.
@@ -340,6 +378,9 @@ struct CleanupFileList: View {
     let category: CleanupKind
     @ObservedObject var viewModel: CleanupViewModel
     @State private var showCleanAllConfirm = false
+    /// Frozen when the Clean-All button is tapped; the dialog and its action both use this,
+    /// never the live list, so a rescan while the dialog is open cannot widen what is trashed.
+    @State private var pendingCleanAll: CleanAllSnapshot?
     @State private var showErrorAlert = false
 
     private var currentCategory: CleanupCategory? {
@@ -364,8 +405,8 @@ struct CleanupFileList: View {
                 if let cat = currentCategory, !cat.items.isEmpty {
                     // Clean All button — trashes every item in this category
                     Button {
-                        viewModel.pruneMissing()      // never offer to trash what is already gone
-                        showCleanAllConfirm = true
+                        pendingCleanAll = viewModel.beginCleanAll(for: category)
+                        showCleanAllConfirm = pendingCleanAll != nil
                     } label: {
                         HStack(spacing: 6) {
                             if viewModel.isCleaning {
@@ -386,17 +427,18 @@ struct CleanupFileList: View {
                     .buttonStyle(.plain)
                     .disabled(viewModel.isCleaning)
                     .accessibilityIdentifier("cleanup.cleanAll.button")
-                    .confirmationDialog(
-                        "Move all \(cat.items.count) items (\(cat.allFormatted)) to Trash?",
-                        isPresented: $showCleanAllConfirm,
-                        titleVisibility: .visible
-                    ) {
-                        Button("Move to Trash", role: .destructive) {
-                            Task { await viewModel.cleanAll(for: category) }
-                        }
-                        Button("Cancel", role: .cancel) {}
-                    }
                 }
+            }
+            .confirmationDialog(
+                pendingCleanAll.map { "Move all \($0.items.count) items (\($0.formatted)) to Trash?" } ?? "Move to Trash?",
+                isPresented: $showCleanAllConfirm,
+                titleVisibility: .visible,
+                presenting: pendingCleanAll
+            ) { snapshot in
+                Button("Move to Trash", role: .destructive) {
+                    Task { await viewModel.cleanAll(confirmed: snapshot) }
+                }
+                Button("Cancel", role: .cancel) {}
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
