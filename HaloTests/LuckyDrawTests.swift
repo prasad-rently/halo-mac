@@ -670,7 +670,10 @@ struct LuckyDrawSoundTests {
         // Deceleration shows up as widening gaps: the final stretch is slower than the
         // stretch before it.
         let tail = Array(gaps.suffix(5)), before = Array(gaps.dropLast(5).suffix(5))
-        #expect(tail.reduce(0, +) / 5 > before.reduce(0, +) / 5,
+        // Bound first: inline, these overwhelm the type checker inside `#expect` on CI.
+        let tailMean: Double = tail.reduce(0, +) / 5
+        let beforeMean: Double = before.reduce(0, +) / 5
+        #expect(tailMean > beforeMean,
                 "the ticks are not slowing down — the wheel's deceleration is inaudible")
         // The last clicks are distinct and countable, not a blur.
         #expect((gaps.last ?? 0) >= 0.10, "the final ticks run together")

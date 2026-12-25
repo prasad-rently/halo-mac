@@ -20,15 +20,19 @@ struct FilesView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Tab bar
+            // Scrolls only if the labels can't fit; they never wrap mid-word.
+            ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 4) {
                 ForEach(FilesTab.allCases, id: \.self) { tab in
                     Button(tab.rawValue) {
                         withAnimation(.easeInOut(duration: 0.2)) { activeTab = tab }
                     }
                     .accessibilityIdentifier("files.tab.\(tab.rawValue)")
-                    .font(HaloFont.body(13, weight: activeTab == tab ? .semibold : .regular))
+                    .font(HaloFont.body(12, weight: activeTab == tab ? .semibold : .regular))
+                    .lineLimit(1)
+                    .fixedSize()
                     .foregroundColor(activeTab == tab ? .haloText : .haloText2)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, 8)
                     .padding(.vertical, 8)
                     .background(
                         Capsule()
@@ -39,11 +43,11 @@ struct FilesView: View {
                     )
                     .buttonStyle(.plain)
                 }
-                Spacer()
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 12)
             .padding(.top, 20)
             .padding(.bottom, 12)
+            }
 
             Divider().background(Color.haloBorder)
 

@@ -78,7 +78,11 @@ struct ClipboardView: View {
         .onChange(of: viewModel.pinToggleRequest) { item in
             if let item { appState.togglePinClipboard(item) }
         }
-        .onChange(of: viewModel.clearAllRequest) { newVal in if newVal { appState.clearAllClipboard() } }
+        .onChange(of: viewModel.clearAllRequest) { newVal in
+            guard newVal else { return }
+            appState.clearAllClipboard()
+            viewModel.clearAllRequest = false
+        }
         .sheet(isPresented: $showSync) { ClipboardSyncSettingsView(sync: appState.clipboardSync) }
     }
 
@@ -101,6 +105,7 @@ final class ClipboardViewModel: ObservableObject {
     @Published var deleteRequest: ClipboardItem? = nil
     @Published var pinToggleRequest: ClipboardItem? = nil
     @Published var clearAllRequest: Bool = false
+    @Published var confirmingClearAll: Bool = false
 
     weak var appState: AppState?
 
@@ -159,12 +164,9 @@ final class ClipboardViewModel: ObservableObject {
         return groups
     }
 
-    var storageUsedBytes: Int {
-        allItems.reduce(0) { $0 + ($1.preview.data(using: .utf8)?.count ?? 0) }
-    }
-
+    /// How full the history is, against the user's "Keep N items" limit.
     var storageRatio: Double {
-        Double(storageUsedBytes) / (10 * 1024 * 1024) // 10 MB limit
+        Double(allItems.count) / Double(ClipboardHistoryStore.limit())
     }
 
     func setItems(_ items: [ClipboardItem]) {
@@ -260,15 +262,10 @@ struct ClipboardSidebar: View {
                     .foregroundColor(.haloText3)
                 HaloMiniBar(value: viewModel.storageRatio,
                             color: viewModel.storageRatio > 0.8 ? .haloAmber : .haloAccent)
-                HStack {
-                    Text(ByteCountFormatter.string(fromByteCount: Int64(viewModel.storageUsedBytes), countStyle: .file))
-                        .font(HaloFont.body(11))
-                        .foregroundColor(.haloText2)
-                    Spacer()
-                    Text("/ 10 MB")
-                        .font(HaloFont.body(11))
-                        .foregroundColor(.haloText3)
-                }
+                Text("\(viewModel.count(for: .all)) of \(ClipboardHistoryStore.limit()) items")
+                    .font(HaloFont.body(11))
+                    .foregroundColor(.haloText2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(12)
             .background(Color.haloSurface2)
@@ -327,7 +324,12 @@ struct ClipboardItemList: View {
                     .foregroundColor(.haloText)
                 Spacer()
                 HaloGhostButton("Clear All", icon: "trash") {
-                    viewModel.clearAllRequest = true
+                    viewModel.confirmingClearAll = true
+                }
+                .confirmationDialog("Clear all clipboard history?", isPresented: $viewModel.confirmingClearAll) {
+                    Button("Clear History", role: .destructive) { viewModel.clearAllRequest = true }
+                } message: {
+                    Text("This removes every saved item, including pinned ones. It can't be undone.")
                 }
             }
             .padding(.horizontal, 18)
