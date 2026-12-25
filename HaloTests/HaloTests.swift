@@ -6273,3 +6273,27 @@ struct ClipboardSecretMarkerTests {
         #expect(!ClipboardPrivacy.shouldIgnore(types: ["public.utf8-plain-text"]))
     }
 }
+
+// MARK: - Port scanner parsing
+
+@Suite("lsof parsing")
+struct PortScannerParsingTests {
+
+    private let output = """
+    COMMAND     PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+    Python    59094 me      3u  IPv4 0xf15031995e652ad8      0t0  TCP 127.0.0.1:48765 (LISTEN)
+    rapportd    670 me     19u  IPv6 0xa9259d32122d4beb      0t0  TCP *:63545 (LISTEN)
+    Spotify     936 me     84u  IPv4 0x887d822519a8a27d      0t0  UDP *:1900
+    Google     5055 me     90u  IPv4 0x887d822519a8a27e      0t0  UDP 192.168.1.2:51000->142.250.1.1:443
+    adb        4029 me     12u  IPv4 0x887d822519a8a27f      0t0  UDP *:*
+    """
+
+    @Test("TCP listeners are kept, and a connected socket reports its local port")
+    func parses() {
+        let entries = PortScanner.parse(output)
+        #expect(entries.map(\.port) == [48765, 63545, 1900, 51000])
+        #expect(entries.map(\.protocolType) == ["TCP", "TCP", "UDP", "UDP"])
+        #expect(entries.first?.processName == "Python")
+        #expect(entries.first?.state == "LISTEN")
+    }
+}
