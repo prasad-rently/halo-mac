@@ -1,6 +1,6 @@
 # F-055 — Android Background Receiving & Sharing
 
-> **Status:** 🔧 **Built on PR #62 (unmerged; stacked on PR #61, head `6d93b85` = #61 merged in). Independently reviewed (8 fixes).** Emulator-verified on API 36 for the service, consent and share-target paths — **on the pre-review code (`170fa93`/`90c79d1`); the review fixes in `e4966f1` (service start order, consent gate, server lifecycle) and the #61 merge were verified on the JVM only**; **real multicast, Doze/OEM behaviour and the background clipboard read are NOT verified** (V-6). Not ✅.
+> **Status:** 🔧 **Merged into `release/v2.6` (PR #62 via #78), unreleased.** Emulator-verified on API 36 for the service, consent and share-target paths **on the pre-review code only**; later fixes and the integration were verified on the JVM only; **real multicast, Doze/OEM behaviour and background clipboard read are NOT verified** (V-6). Not ✅. Status as of 2026-12-25; current tracking in `FEATURE_ROADMAP.md`.
 > **Extends:** F-050 HaloShare mobile (`android/haloshare`), F-049/F-045 Android app (`android/app`) · **Raised:** 2026-10-28 (v2.6 BRD §7) · **Effort estimate:** ≈ 8 d (Android only)
 > **Closes:** [`F-049-F-050-mobile-requirements.md`](F-049-F-050-mobile-requirements.md) **MR-OS-1** (Sharesheet target), **MR-OS-2** (foreground service on Android), **MR-DI-4** (multicast announce + listen)
 > **Reserved pbxproj IDs:** none — Kotlin only, no `project.pbxproj` change.

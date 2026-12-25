@@ -5,7 +5,7 @@
 > Integration branch `release/v2.6`, cut from `release/v2.5` @ `bf8fde2` (all six v2.5 PRs #50–#55 merged there; **`main` is untouched**, decision D-05). This document is the plan **and the record**: §5 says what each open PR actually built. Written 2026-11-01 from the PRs (the source of truth) and the planning pack; **every status below is a statement about 2026-11-01 and must be re-checked against `gh pr list` before it is relied on.**
 > **v2.6 is a label for "after v2.5", not a frozen scope** — this plan freezes *admission rules*, not dates.
 
-> **State on 2026-11-01:** eight PRs (#56–#63) are **open and unmerged** against `release/v2.6`. Nothing is published, tagged or released. **No owner test (T-1…T-9, V-1…V-10) has been run.** No row in this document is ✅ for anything that touches a real phone, a real Firebase project, a screen, or the sandboxed release build.
+> **State on 2026-12-25:** the eight PRs #56–#63, the follow-ups #66/#68, the desktop sent-sync #71 and the integrated iOS (#77) and Android (#78) branches are **merged into `release/v2.6`** (2026-11-07). The RC line `rc/v2.6.0-beta.1` (PR #83, open) adds clipboard persistence (#86). **Nothing for v2.6 is released.** **No owner test (T-1…T-9, V-1…V-10) has a recorded result.** No CI run has succeeded yet. PR #87 (open) fixes defects found in a later audit. No row in this document is ✅ for anything that touches a real phone, a real Firebase project, a screen, or the sandboxed release build. Sections 5–6 are the record as written on 2026-11-01 ("built on #NN", "unmerged"); read them with the update notes. Open work: [`FEATURE_ROADMAP.md` → Pending](FEATURE_ROADMAP.md#pending-2026-12-25).
 
 ---
 
@@ -37,25 +37,27 @@ This table is the authoritative copy; `FEATURE_ROADMAP.md` links here.
 | D-07 | Owner holds the Android release keystore; CI builds an unsigned APK | F-058 | Built on #56 |
 | D-08 | One beta containing all six v2.5 PRs (skip a separate beta.1) | release | An unpublished RC exists (`~/Downloads/Halo-2.5-RC/`); **publishing is the owner's action** |
 
-## 4. Scope and status (2026-11-01)
+## 4. Scope and status (2026-12-25)
 
-Status words: ✅ done and verified (how stated) · 🔧 built / open PR, not merged or not verified live · 📋 specified, not built · ⛔ blocked (named) · 👤 needs the owner.
+Status words: ✅ done and verified (how stated) · 🔧 built (merged, unreleased) but not verified live · 📋 specified, not built · ⛔ blocked (named) · 👤 needs the owner.
 
 | Order | Item | Effort | Status | Where |
 |---|---|---|---|---|
-| 0 | Land v2.5 (#50–#55) | — | ✅ merged into `release/v2.5`; **⛔/👤 owner tests T-1…T-9 not run**; beta not published | §5 P0 |
-| 1 | Hardening H-01…H-21 | ≈ 17 | 🔧 mostly built across #56/#60/#61; open items in §6 | §6 |
-| 2 | F-054 Build Artifact Cleaner | ≈ 9 | 🔧 built on #59; pane never viewed on screen | [`specs/F-054-…`](specs/F-054-build-artifact-cleaner.md) |
-| 3 | F-053 completion (non-art) | ≈ 5 | 🔧 C-1…C-4 built on #57; hero flight not seen on screen | [`specs/F-053-…`](specs/F-053-lucky-draw-avatars.md) |
-| 4 | F-055 Android background & sharing | ≈ 8 | 🔧 built on #62 (stacked on #61) | [`specs/F-055-…`](specs/F-055-android-background-and-sharing.md) |
-| 5 | F-056 Expenditure on Android | ≈ 7 | 🔧 built on #58; JVM-only; known parser false positives | [`specs/F-056-…`](specs/F-056-expenditure-on-android.md) |
-| 6 | F-057 Cloud setup assistant | ≈ 4 | 🔧 built on #63; reviewed, 10 defects fixed (`0228187`); stubs/loopback only | [`specs/F-057-…`](specs/F-057-cloud-setup-assistant.md) |
-| 7 | F-058 Release engineering | ≈ 4 | 🔧 built on #56; CI never run on GitHub | [`specs/F-058-…`](specs/F-058-release-engineering.md) |
-| — | Docs / test plan / wrap-up | ≈ 4 | 🔧 this PR | — |
+| 0 | Land v2.5 (#50–#55) | — | ✅ merged into `release/v2.5`; **⛔/👤 owner tests T-1…T-9 not run**; betas 1 and 2 published as pre-releases | §5 P0 |
+| 1 | Hardening H-01…H-21 | ≈ 17 | 🔧 merged (#56/#60/#61, follow-ups #68); open items in §6 | §6 |
+| 2 | F-054 Build Artifact Cleaner | ≈ 9 | 🔧 merged (#59, #66); pane never viewed on screen | [`specs/F-054-…`](specs/F-054-build-artifact-cleaner.md) |
+| 3 | F-053 completion (non-art) | ≈ 5 | 🔧 C-1…C-4 merged (#57); hero flight not seen on screen | [`specs/F-053-…`](specs/F-053-lucky-draw-avatars.md) |
+| 4 | F-055 Android background & sharing | ≈ 8 | 🔧 merged (#62 via #78) | [`specs/F-055-…`](specs/F-055-android-background-and-sharing.md) |
+| 5 | F-056 Expenditure on Android | ≈ 7 | 🔧 merged (#58 via #78; parser fixes #65) | [`specs/F-056-…`](specs/F-056-expenditure-on-android.md) |
+| 6 | F-057 Cloud setup assistant | ≈ 4 | 🔧 merged (#63 via #78; iOS twin via #77); reviewed; stubs/loopback only | [`specs/F-057-…`](specs/F-057-cloud-setup-assistant.md) |
+| 7 | F-058 Release engineering | ≈ 4 | 🔧 merged (#56); CI has run on GitHub but never succeeded | [`specs/F-058-…`](specs/F-058-release-engineering.md) |
+| — | Docs / test plan / wrap-up | ≈ 4 | ✅ merged (#64) | — |
 
 **Effort (rough engineer-days, not commitments):** hardening ≈ 17 (≈ 2 of it done early on v2.5) + F-054 8–9 + F-053 5 + F-055 8 + F-056 7 + F-057 4 + F-058 4 + docs ≈ 4 → **base ≈ 58; with a 15 % buffer ≈ 67** (two parallel tracks ≈ 6–7 weeks). By track: Desktop ≈ 26, Android ≈ 22, Repo ≈ 8, early v2.5 items ≈ 2.5. These figures were the plan; **actuals were not tracked**.
 
 ## 5. Phases — as executed
+
+> **Update 2026-12-25:** the text below is the 2026-11-01 record. Since then every PR it names has landed on `release/v2.6`, and `CLAUDE.md` now carries the F-054 deletion exception.
 
 ### P0 — Land v2.5
 Six PRs merged into `release/v2.5` (head `bf8fde2`) after independent reviews: #52 → #51 → #50 → #53 → #54 → #55 (the order GitHub recorded on 2026-10-28; the pack's planned order had #53 before #50). Fixes added before merge: scan-generation guards test-proven (H-04), Clean All acts on the confirmed snapshot (H-01), avatar recovery-file photos never swept (H-07), passphrase typed twice when the DB cannot verify it (H-12, D-01). Verified on the merged head (handover): `HaloTests` 777 passed (one timing flake that passed on rerun), Android `:halocloud:test :haloshare:test` 141, `:app:assembleRelease` OK, both audits OK. RC artifacts (unpublished, not notarised): `~/Downloads/Halo-2.5-RC/`. **The owner's live tests T-1…T-9 have not been run** (cases in `MANUAL_TEST_PLAN.md` §20.6, all ◆).
@@ -80,7 +82,9 @@ This documentation PR (`docs/v2.6-plan`, base `release/v2.6`). Not done: the RC 
 
 ## 6. Hardening — H-01…H-21 (authoritative status; one-line requirements)
 
-"Built" means code on an **unmerged** PR; none is ✅ unless it is merged **and** verified as stated.
+> **Update 2026-12-25:** all the PRs named in this table are merged into `release/v2.6`; 🔧 now means merged but not verified as stated. Follow-up #68 closed the H-05 gaps (per-volume case policy, firmlinks) and added a Clean All busy state and off-main key computation (H-02). The `CloudStore.load()` follow-up under H-13 is addressed (`loadResult()` distinguishes "not paired" from a load failure). Parser false positives were fixed in #65. H-11 on-screen measurement and H-17 are still open.
+
+"Built" meant code on an unmerged PR when this was written (now merged, see the update above); none is ✅ unless it is verified as stated.
 
 > **"BRD" in this and the other v2.6 docs** means the v2.6 planning pack's `03-BRD-v2.6.md`, which is staged **untracked** in the primary checkout (`docs/planning/v2.6/`) and is **not in the repository**. The full per-item acceptance text (e.g. the H-05 "case-insensitive temp volume" AC, H-02's "20 000 items, no stall > 50 ms") lives only there; this table keeps the requirement in one line and the honest status. If the pack is deleted, that acceptance text is lost — the owner should decide whether to commit it.
 
@@ -152,4 +156,4 @@ See [`FEATURE_ROADMAP.md`](FEATURE_ROADMAP.md) "v2.7 backlog": iOS cloud client,
 
 ## 10. Ground rules held
 
-`trashItem` only (two narrow, owner-approved exceptions, F-053 NFR-S4 implemented on #54 and merged into `release/v2.5`; **F-054's is implemented on #59 and is not yet in `CLAUDE.md`'s rule text because #59 is unmerged**) · confirmation before destruction · `ShellReader` only for subprocesses · new pbxproj files only via `scripts/add_source_files.rb` · state verified vs not verified · do not merge or release unless the owner says so · dates are absolute.
+`trashItem` only (two narrow, owner-approved exceptions, F-053 NFR-S4 implemented on #54 and merged into `release/v2.5`; **F-054's was implemented on #59 and, since that PR merged, is in `CLAUDE.md`'s rule text**) · confirmation before destruction · `ShellReader` only for subprocesses · new pbxproj files only via `scripts/add_source_files.rb` · state verified vs not verified · do not merge or release unless the owner says so · dates are absolute.

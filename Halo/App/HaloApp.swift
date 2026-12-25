@@ -92,6 +92,9 @@ struct HaloApp: App {
 
 
 
+    /// Settings → General → "Enable menu bar agent".
+    @AppStorage("enableMenuBar") private var enableMenuBar = true
+
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -144,11 +147,11 @@ struct HaloApp: App {
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentMinSize)
         .commands {
-            HaloCommands()
+            HaloCommands(appState: appState)
         }
 
         // Menu Bar Extra
-        MenuBarExtra {
+        MenuBarExtra(isInserted: $enableMenuBar) {
             MenuBarPopoverView()
                 .environmentObject(appState)
                 .environmentObject(menuBarManager)

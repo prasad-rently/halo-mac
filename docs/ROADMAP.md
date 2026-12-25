@@ -14,6 +14,7 @@ For the iOS & Android platform feature mapping see `docs/MOBILE_PLATFORM_FEATURE
 - [x] Applications module — installed app list + deep uninstall (12 leftover paths via `AppScanner`)
 - [x] Files module — SpaceLens + Duplicate Finder (SHA-256) + Large Files
 - [x] Clipboard module — history (500 items), filter, pin, delete
+- [x] Clipboard history persists across restarts, pinned items included (v2.4.1, v2.5.0-beta.2; stored locally, not encrypted)
 - [x] Clipboard quick-picker overlay (⌘⇧V global shortcut)
 - [x] Menu Bar Extra — 4 display styles (icon / text stats / mini bar / dot)
 - [x] Onboarding flow (permissions + menu bar style + scan schedule + login item)
@@ -76,6 +77,8 @@ For the iOS & Android platform feature mapping see `docs/MOBILE_PLATFORM_FEATURE
 ---
 
 ## Future / Remaining Items
+
+Open work is tracked in one place: [`FEATURE_ROADMAP.md` → Pending](FEATURE_ROADMAP.md#pending-2026-12-25). Items 1–3 below are **skipped by user decision** (see the table above) and are kept for reference only.
 
 ### 1. StoreKit 2 ProManager
 
@@ -149,19 +152,20 @@ Before any release:
 
 ---
 
-### 6. v2.6 — "stabilise, finish, clean up" (2026-11-01)
+### 6. v2.6 — "stabilise, finish, clean up" (updated 2026-12-25)
 
-Built on open, **unmerged** PRs #56–#63 against `release/v2.6`; nothing is released and no owner device test has been run, so nothing here is ✅. Plan and record: [`V2_6_PLAN.md`](V2_6_PLAN.md); roadmap table: `FEATURE_ROADMAP.md` "v2.6 scope & status".
+Merged into `release/v2.6`; **not released** (PR #83 open) and no owner device test has a recorded result, so nothing here is ✅. Plan and record: [`V2_6_PLAN.md`](V2_6_PLAN.md).
 
-- 🔧 **Hardening H-01…H-21** — H-01/04/07/12 merged in v2.5; the rest on #56/#60/#61; H-05 and H-11 partial, **H-17 open** (#56 #60 #61)
-- 🔧 **F-054** Build Artifact Cleaner — built on #59, pane never viewed on screen
-- 🔧 **F-053** completion (non-art) — C-1…C-4 on #57; hero flight not seen on screen; animated/caricatures ⛔ ART
-- 🔧 **F-055** Android background receiving & sharing — #62 (real multicast/Doze not verified)
-- 🔧 **F-056** Expenditure on the phone — #58 (JVM-only; known parser false positives)
-- 🔧 **F-057** Cloud setup assistant — #63 (stubs/loopback only; reviewed, 10 fixes)
-- 🔧 **F-058** Release engineering — #56 (CI never run on GitHub)
+- 🔧 **Hardening H-01…H-21** — merged; H-11 partial, H-17 open
+- 🔧 **F-054** Build Artifact Cleaner — merged, pane never viewed on screen
+- 🔧 **F-053** completion (non-art) — merged; hero flight not seen on screen; animated/caricatures ⛔ ART
+- 🔧 **F-055** Android background receiving & sharing — merged (real multicast/Doze not verified)
+- 🔧 **F-056** Expenditure on the phone — merged (not verified on a real phone)
+- 🔧 **F-057** Cloud setup assistant — merged, desktop, Android and iOS (not verified against real Firebase)
+- 🔧 **F-058** Release engineering — merged (CI passing since #87)
+- 🔧 **Mobile apps** — Android: integrated app with Tools, Similar Photos, Spend, sent-message sync; iOS: cloud client, Share Extension, Home dashboard (not verified on real phones)
 
-**v2.7** (blocked or too large — devices, accounts, art, iOS client, MLX, notarisation, HaloShare TLS, mobile ports): see `FEATURE_ROADMAP.md` "v2.7 backlog". Owner verification debt V-1…V-10: `MANUAL_TEST_PLAN.md` §20.6–§20.7.
+Remaining work and owner blockers: [`FEATURE_ROADMAP.md` → Pending](FEATURE_ROADMAP.md#pending-2026-12-25).
 
 ---
 
@@ -253,7 +257,7 @@ User-requested features, briefed and awaiting detailed discussion before impleme
 | F-049 | 122/123/127 | Halo Mobile App — device-side of SMS sync, clipboard sync, HaloShare | Mobile | F-044, F-045, F-050 | — |
 | F-050 | 127 | HaloShare Mobile ↔ Desktop / Mobile ↔ Mobile (extend LocalSend v2.1) | Desktop + Mobile | HaloShare | LocalSend |
 
-> **Status:** 🗓 Planned — briefings captured; each to be specced individually before coding. **NFeat-121 (F-043 Drive Speed Test) is already ✅ shipped.**
+> **Status (2026-12-25):** all built at least in part — F-046 ✅ done; F-044/045/048 desktop in the v2.5 betas; F-047 retrieval only; F-049/F-050 in `release/v2.6`/v2.4. None of the cloud features has been run against a live Firebase project. See the pipeline table in `FEATURE_ROADMAP.md`.
 
 ---
 
@@ -306,7 +310,7 @@ Brainstormed during v2.0 planning. Full cards with rationale, data sources, and 
 
 ---
 
-### Requested 2026-10-27 — requirements written; BUG-001 and F-053 (emoji/photo/monogram) merged in v2.5, F-054 and the F-053 completion built on unmerged v2.6 PRs (see §6 above)
+### Requested 2026-10-27 — BUG-001 and F-053 (emoji/photo/monogram) in the v2.5 betas; F-054 and the F-053 completion merged into `release/v2.6`, unreleased (see §6 above)
 
 | ID | Item | Summary |
 |----|------|---------|
