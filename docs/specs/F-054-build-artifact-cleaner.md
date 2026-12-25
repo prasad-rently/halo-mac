@@ -1,8 +1,8 @@
 # F-054 — Build Artifact Cleaner (NFeat-131)
 
-> **Status:** 🔧 **Built on PR #59 (unmerged; head `cf99af6`), independently reviewed (7 fixes).** **The pane has never been viewed on screen**; the sandbox spikes S-A/S-B are **analysis only**; permanent removal is **hidden and refused in a sandboxed build**; Settings → Cleanup UI, Xcode "in use" detection and UI tests are **not built**. Not ✅ (sandbox → V-9; the pane on screen and AC-13 on the owner's home have no V-row of their own). Owner decisions on scope and deletion recorded 2026-10-27; v2.6 decisions D-02/D-03/D-04 accepted 2026-10-28 (§3, §15).
+> **Status:** 🔧 **Merged into `release/v2.6` (#59, follow-ups #66: Settings → Cleanup and "In use" detection), unreleased.** **The pane has never been viewed on screen**; sandbox spikes S-A/S-B are **analysis only**; permanent removal is **hidden and refused in a sandboxed build**; UI tests are not built. Not ✅. Decisions D-02/D-03/D-04 accepted 2026-10-28 (§3, §15). Statements below about unbuilt Settings/"In use" are historical. Status as of 2026-12-25; current tracking in `FEATURE_ROADMAP.md`.
 > **Extends:** Cleanup module (F-001 categories, F-024 Browsers pane precedent) · **Raised:** 2026-10-27 · **Effort estimate:** ~7–9 d desktop (incl. 1 d of spikes)
-> **Reserved pbxproj ID block:** `8245`–`8264` (claimed in `CLAUDE.md` on `release/v2.6`). **PR #59 additionally reserves `8265`–`8284` in its own `CLAUDE.md` edit (unmerged)** — a discrepancy between this claim and the PR; its files were in fact added with `scripts/add_source_files.rb` (random IDs), so neither block is consumed. The `CLAUDE.md` reconciliation is a follow-up listed in the docs PR body.
+> **Reserved pbxproj ID block:** `8245`–`8264` (claimed in `CLAUDE.md` on `release/v2.6`). **PR #59 additionally reserves `8265`–`8284` in its own `CLAUDE.md` edit (since merged)** — a discrepancy between this claim and the PR; its files were in fact added with `scripts/add_source_files.rb` (random IDs), so neither block is consumed. The `CLAUDE.md` reconciliation is a follow-up listed in the docs PR body.
 > **Depends on:** BUG-001 (the shared-state fix) — this pane must be built on the corrected Cleanup state model, not the current one. See [`BUG-001-cleanup-stale-state.md`](BUG-001-cleanup-stale-state.md).
 
 ---
@@ -248,7 +248,7 @@ Add new files via `scripts/add_source_files.rb`, never by hand-editing `project.
 
 ## 14. Implementation Record
 
-**PR #59, branch `feat/v2.6-f054-build-artifacts`** (5 commits; head `cf99af6`) — **not merged.** Spike notes: `docs/specs/F-054-spikes.md` (on #59). The unbuilt `wip:` commit (scanner, remover, catalogue) compiled unchanged; #59 registers it in the target and adds the pane, view model, tests, spike write-up and a `CLAUDE.md` change.
+**PR #59, branch `feat/v2.6-f054-build-artifacts`** (5 commits; head `cf99af6`) — since merged into `release/v2.6` (2026-11-07). Spike notes: `docs/specs/F-054-spikes.md` (on #59). The unbuilt `wip:` commit (scanner, remover, catalogue) compiled unchanged; #59 registers it in the target and adds the pane, view model, tests, spike write-up and a `CLAUDE.md` change.
 
 **Built:**
 - **Engine:** data-driven catalogue (`build-artifact-catalog.json`; 7 MVP toolchains enabled, the rest ship disabled), `BuildArtifactScanner` (marker-pair detection, pruning, depth/time budget, cancellable, exact uncapped sizing incl. hidden files), `GitGate` (via `ShellReader` only; never spawns the `/usr/bin/git` CLT shim), hard stops (`Archives`, Simulator devices/volumes, `*.xcarchive`), exclusions (`~/Library`, `~/Downloads`, `.Trash`, system folders, toolchain-manager trees such as `.nvm .cargo .rustup`, `/opt/homebrew /usr /bin /sbin`); symlinks never followed or offered.

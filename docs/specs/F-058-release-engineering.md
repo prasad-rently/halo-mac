@@ -1,6 +1,6 @@
 # F-058 — Release Engineering
 
-> **Status:** 🔧 **Built on PR #56 (unmerged; head `65bc32b`). Independently reviewed (7 fixes).** **The CI workflow has never run on GitHub**; the full `build-dmg.sh` path was not re-run after the review's edits. Not ✅.
+> **Status:** 🔧 **Merged into `release/v2.6` (PR #56), unreleased.** CI first passed on 2026-12-25 (after PR #87); signing and notarisation remain owner actions. Not ✅. Status as of 2026-12-25; current tracking in `FEATURE_ROADMAP.md`.
 > **Extends:** repo-level (scripts, CI, release docs) · **Raised:** 2026-10-28 (v2.6 BRD §10) · **Effort estimate:** ≈ 4 d · **Also delivers hardening item H-18** (rules-sync)
 > **Reserved pbxproj IDs:** none — scripts, workflow and docs only; no app source touched.
 > **Plan:** [`../V2_6_PLAN.md`](../V2_6_PLAN.md)
@@ -70,7 +70,7 @@ Hardening not done: pin actions by SHA; `gradle/actions/wrapper-validation`; enf
 
 | Task | Work | Est. | State |
 |---|---|---|---|
-| F58-1 | CI workflow (from `feat/ci-workflow`) | 1.5 d | 🔧 #56 — never run on GitHub |
+| F58-1 | CI workflow (from `feat/ci-workflow`) | 1.5 d | 🔧 #56 merged — no successful CI run yet |
 | F58-2 | `build-dmg.sh` | 1 d | 🔧 #56 — one real run |
 | F58-3 | Android signing doc + script | 0.5 d | 🔧 #56 — throwaway keystore |
 | F58-4 | Release notes template + checklist | 0.5 d | 🔧 #56 (committed; content reviewed) |
