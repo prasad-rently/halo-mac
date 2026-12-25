@@ -1,6 +1,6 @@
 # BUG-001 — Cleanup: no rescan, and deleted items linger in other categories
 
-> **Status:** 🔧 **Fix merged in `release/v2.5` (PR #53); H-01/H-04 added there; v2.6 hardening H-02/H-03/H-05 built on PR #60 (unmerged).** OQ-1 closed by measurement (§6). **Nothing here has been clicked through in the running app** (T-1 ◆ pending). System Caches scope decided 2026-10-27.
+> **Status:** 🔧 **Fix in the v2.5 betas (#53); v2.6 hardening H-02/H-03/H-05 merged into `release/v2.6` (#60, #68), unreleased.** OQ-1 closed by measurement (§6); OQ-4 applied (Smart Scan includes `.userCaches`). **Nothing here has been clicked through in the running app** (T-1 ◆ pending). Status as of 2026-12-25; current tracking in `FEATURE_ROADMAP.md`.
 > **Raised:** 2026-10-27 · **Severity:** Medium (wrong numbers + a visible "ghost item" that errors when clicked; no data loss) · **Effort estimate:** ~2.5–3 d
 > **Blocks:** [F-054 Build Artifact Cleaner](F-054-build-artifact-cleaner.md) — that pane must sit on the corrected state model.
 > **Not a feature** (no new `F-xxx`, so the mobile-parity rule does not apply); recorded here and in `FEATURE_ROADMAP.md`'s bug queue.
@@ -112,7 +112,7 @@ Two defects and one requirement:
 | ~~OQ-1~~ | ~~What should **System Caches** be once it stops listing `~/Library/Caches`?~~ | **Resolved 2026-10-27: minimal fix, then measure.** Remove the `~/Library/Caches` overlap now and keep `/private/var/folders`. Before adding `/Library/Caches` (or merging the category into *Temp Files*), check on a real Mac what is readable and deletable (SIP, root-owned files) and record the result here. |
 | OQ-2 | Rescan scope: one button for everything (proposed) vs per-category rescan too. | One header button; a per-category rescan is a one-line addition if wanted. |
 | OQ-3 | Keep a visible "moved to Trash, not yet freed" total in the header, so the user sees pending space? | Proposed: yes — it directly answers "I deleted it, why is my disk still full?". |
-| OQ-4 | Smart Scan coverage after FR-2 (see §3): add `.userCaches` to `runFullScan`'s category list so `~/Library/Caches` stays covered? | Proposed: yes — one-line change; add a test that Smart Scan's categories still cover `~/Library/Caches` exactly once. **Status 2026-11-01: NOT applied.** `runFullScan` on `release/v2.6` scans `systemCaches, logFiles, trash, xcodeData` — `~/Library/Caches` is therefore **no longer in Smart Scan** (PR #53's body calls the drop in the Smart Scan System Caches number "a correction"). Still open; v2.7 / owner decision. |
+| OQ-4 | Smart Scan coverage after FR-2 (see §3): add `.userCaches` to `runFullScan`'s category list so `~/Library/Caches` stays covered? | Proposed: yes — one-line change; add a test that Smart Scan's categories still cover `~/Library/Caches` exactly once. **Applied by 2026-12-25** (`ScanCoordinator.smartScanKinds` includes `.userCaches`). Historical note from 2026-11-01: **NOT applied.** `runFullScan` on `release/v2.6` scans `systemCaches, logFiles, trash, xcodeData` — `~/Library/Caches` is therefore **no longer in Smart Scan** (PR #53's body calls the drop in the Smart Scan System Caches number "a correction"). Still open; v2.7 / owner decision. |
 
 ---
 
@@ -123,7 +123,7 @@ Two defects and one requirement:
 System Caches no longer lists `~/Library/Caches` (one owner per path). `CleanupViewModel.reconcile(removed:)` removes a trashed path (and anything under it) from **every** category immediately, then rescans the affected categories + Trash for exact sizes. Scan generations + a removed-since-scan-start filter stop a stale scan resurrecting a deleted row. `executeCleanup` returns per-item results: only items that moved leave the lists; failures stay listed with the error; already-gone files drop quietly. **Rescan** button (⌘R) with "Last scanned"; rescan on app activation after 60 s; `pruneMissing` before the Clean-all confirmation; a banner saying space is freed when the Trash is emptied. `ScanCoordinator` takes injectable roots/trash. Before merge: scan-generation guards made test-provable (**H-04**: removing either guard turns a test red) and Clean All acts on the confirmed snapshot (**H-01**).
 **Verified:** 16 new tests (`CleanupRootsTests`, `CleanupReconcileTests`, `CleanupViewModelTests`) plus the H-01/H-04 additions; mutation-checked (re-adding `~/Library/Caches` to System Caches; skipping the cross-category reconcile; removing the stale-scan filter). **Not checked on screen:** the Rescan button, ⌘R, banner, activation rescan (T-1 ◆). Not done: FSEvents watching (explicit non-goal).
 
-### 6.2 v2.6 hardening on PR #60 (unmerged)
+### 6.2 v2.6 hardening on PR #60 (since merged into `release/v2.6`)
 
 | ID | Built | Honest note |
 |---|---|---|

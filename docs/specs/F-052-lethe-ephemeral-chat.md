@@ -1,6 +1,6 @@
 # F-052 — Lethe: Anonymous Ephemeral Chat in Halo (NFeat-129)
 
-> **Status:** 🔧 Built on `feat/f052-lethe` (unmerged, unpushed) — validation open, see §8.1 and §9 · **Platform:** Desktop (+ existing Lethe mobile/web clients)
+> **Status:** 🔧 Merged and released in v2.4 — **Mac ↔ real phone ship gate not run**, see §8.1 and §9. Join confirmation and encrypted history (issues #41, #42) are in the code. Status as of 2026-12-25; current tracking in `FEATURE_ROADMAP.md`. · **Platform:** Desktop (+ existing Lethe mobile/web clients)
 > **Source project:** [`~/Github/Lethe`](https://github.com/prasad-rently/Lethe) — private · Flutter app + Node.js relay, relay live at `wss://lethe-relay.onrender.com`
 > **Relates to:** [00-foundations](00-foundations.md) (BYOB Firebase), [F-045](F-045-clipboard-sync.md) (clipboard sync), [F-050](F-050-haloshare-mobile.md) (HaloShare mobile), existing `.localShare` module
 > **F-id note:** `F-051` is claimed by the Lucky Draw spinner wheel (branch `feat/f051-lucky-draw`, unpushed at time of writing). This takes `F-052`.

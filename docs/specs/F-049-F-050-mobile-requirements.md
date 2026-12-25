@@ -1,6 +1,6 @@
 # Halo Mobile (iOS + Android) — Requirements for F-049 / F-050
 
-> **Status:** 🔧 In progress — HaloShare MVP being built on `feat/f049-f050-mobile`; cloud features blocked (§6)
+> **Status:** 🔧 HaloShare apps in v2.4; cloud features built on Android and iOS and merged into `release/v2.6` (unreleased), so the "blocked" notes in §6 are historical. **Not run on a real phone.** Status as of 2026-12-25; current tracking in `FEATURE_ROADMAP.md`.
 > **Platform:** iOS + Android · **Distribution (v1):** sideload only (no store submission) — F-049 D7
 > **Supersedes nothing.** [F-049](F-049-halo-mobile-app.md) and [F-050](F-050-haloshare-mobile.md) remain the
 > feature specs. This document is the **mobile build contract**: it turns them into numbered, testable

@@ -1,6 +1,6 @@
 # F-056 — Expenditure on the Phone (F-048 mobile half)
 
-> **Status:** 🔧 **Built on PR #58 (unmerged; head `5982777`). Independently reviewed (1 real defect fixed).** JVM-verified only: **the real Android Keystore sealing, the Compose "Spend" screen, the permission flow, injected-SMS runs and on-device performance are NOT verified**, and the parser has **known false positives** (§9). Not ✅. Expenditure on the owner's real bank SMS is **V-7**.
+> **Status:** 🔧 **Merged into `release/v2.6` (PR #58 via #78), unreleased.** JVM-verified only: **real Android Keystore sealing, the "Spend" screen on a phone, the permission flow and device performance are NOT verified** (V-7). The §9 false positives K-1…K-4 and the K-5 divergence were addressed by #65 (pack v2); §9 is kept as the record. Not ✅. Status as of 2026-12-25; current tracking in `FEATURE_ROADMAP.md`.
 > **Parent:** [`F-048-expenditure-tracker.md`](F-048-expenditure-tracker.md) (D16: mobile parses the device's own SMS and shares the pattern pack) · **Raised:** 2026-10-28 (v2.6 BRD §8) · **Effort estimate:** ≈ 7 d (Android)
 > **Reserved pbxproj IDs:** none for the Kotlin work. (The shared fixture also adds a Swift test edit — no new Swift file.)
 > **Depends on:** PR #55 (SMS permission, `CloudPrefs`) merged into `release/v2.5`; the shared pattern pack `docs/specs/pattern-packs/india-bank-sms.v1.json` · **Plan:** [`../V2_6_PLAN.md`](../V2_6_PLAN.md)

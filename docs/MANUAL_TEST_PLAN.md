@@ -655,6 +655,14 @@ Read-only S.M.A.R.T./NVMe health reader via `diskutil info -plist` + an `IONVMeC
 | TC-CLIP-06 | P1 | Search history | Type in search | Filters items |
 | TC-CLIP-07 | P1 | Delete/clear | Clear history | History emptied; widget snippets cleared |
 | TC-CLIP-08 | P2 | URL/code colour coding | Copy a URL then code | Cyan for URL, purple for code |
+| TC-CLIP-09 ◆ | P0 | History survives a restart | Copy a text, a URL and an image; quit Halo (⌘Q); reopen | All three are back, in the same order, with the same types; the image pastes |
+| TC-CLIP-10 ◆ | P0 | Pinned item survives | Pin an item; copy a few more; quit and reopen | The item is still there and still pinned |
+| TC-CLIP-11 ◆ | P0 | Clear All stays cleared | Clear All in the Clipboard view (confirm); quit and reopen. Repeat with Settings → Clear All History Now | Both ask first; history stays empty after reopening |
+| TC-CLIP-12 ◆ | P1 | Deleted item stays deleted | Delete one item; quit and reopen | It does not return |
+| TC-CLIP-13 ◆ | P0 | Secrets are not saved | Copy a password from a password manager, run Generate Secure Password, copy a Lethe invite link; quit and reopen | None of them is in history (a link sent with "Share…" or copied by hand is still recorded) |
+| TC-CLIP-14 ◆ | P2 | Storage permissions | `ls -lR ~/Library/Application\ Support/Halo/clipboard` | Files readable by the owner only (content is not encrypted) |
+
+TC-CLIP-09…14 cover v2.4.1 and v2.5.0-beta.2 onward and have **not been run** manually.
 | **Unit** TC-CLIP-U1 | P1 | Type classification | Feed url/code/plain strings | Correct `ClipboardKind` |
 | **Unit** TC-CLIP-U2 | P1 | Dedup consecutive | Copy same twice | Single entry |
 | **Unit** TC-CLIP-U3 | P0 | Cap enforcement | Add 501 | Count stays ≤500 |
@@ -1014,7 +1022,7 @@ Read-only S.M.A.R.T./NVMe health reader via `diskutil info -plist` + an `IONVMeC
 | TC-LETHE-07 | P1 | Offline queue — AC-4 | Connected → disable Wi-Fi → type and send → re-enable | State shows reconnecting; message queued; delivered on reconnect exactly once |
 | TC-LETHE-08 | P1 | Cold-start state — AC-5 | Leave relay idle >15 min, then open Lethe | "Waking the relay…" (not a hung spinner); connects within ~60 s |
 | TC-LETHE-09 | P1 | Unread + notification | Receive a message in a room that is not open | Sidebar badge increments; notification shows room + sender but **no message text**; opening the room clears the badge |
-| TC-LETHE-10 | P0 | Leave room — AC-6 | Leave a room (confirm dialog) → `security find-generic-password -s com.halo.mac.lethe` and `grep <roomId> ~/Library/Application\ Support/Halo/lethe/rooms.json` | Confirmation shown first; Keychain item **gone**; roomId, name and messages **absent** from `rooms.json` |
+| TC-LETHE-10 | P0 | Leave room — AC-6 | Leave a room (confirm dialog) → `security find-generic-password -s com.halo.mac.lethe` and `grep <roomId> ~/Library/Application\ Support/Halo/lethe/rooms.enc` | Confirmation shown first; Keychain item **gone**; roomId, name and messages **absent** from `rooms.json` |
 | TC-LETHE-11 | P1 | Wrong-key blob — AC-7 | With a third client that lacks the key, post to the room | Nothing renders: no crash, no placeholder row |
 | TC-LETHE-12 | P0 | Deep link asks first | `open "lethe://join#roomId=…&roomKey=…&name=…"` | Halo comes forward on Lethe and shows **Join this room?** with the room name/id. **Cancel** → no room, no Keychain item (`security find-generic-password -s com.halo.mac.lethe`). **Join room** → room appears. A malformed link shows an amber notice and joins nothing. *Not yet run in a live app.* |
 | TC-LETHE-13 | P1 | Settings sheet | Gear → change handle; enter `http://x` then `wss://example.com` as relay | Handle persists; invalid relay rejected, `ws/wss` host accepted and reconnects |
@@ -1124,7 +1132,7 @@ The cases marked **◆** are the ones unit tests and offscreen renders cannot re
 
 ## 20.7 v2.6 — owner and device cases (all ◆ not yet run)
 
-**Scope:** every acceptance criterion of v2.6 whose last mile needs a human, a screen, a real phone or a real Firebase project, plus **V-1…V-10**. All v2.6 code is on **open, unmerged PRs #56–#63**; run these against a build of the merged `release/v2.6` (or the PR branch). **Nothing in this section has been run.** The V-column links each case to the verification debt in `docs/V2_6_PLAN.md` §7 — a status goes 🔧 → ✅ only when its V-row has a recorded result here.
+**Scope:** every acceptance criterion of v2.6 whose last mile needs a human, a screen, a real phone or a real Firebase project, plus **V-1…V-10**. All v2.6 code is merged into `release/v2.6` (not released); run these against a build of `release/v2.6` or `rc/v2.6.0-beta.1`. **Nothing in this section has been run.** The V-column links each case to the verification debt in `docs/V2_6_PLAN.md` §7 — a status goes 🔧 → ✅ only when its V-row has a recorded result here.
 
 ### 20.7.1 V-1…V-10 (one case each)
 
@@ -1213,7 +1221,7 @@ The cases marked **◆** are the ones unit tests and offscreen renders cannot re
 
 | ID | Priority | Title | Steps | Expected |
 |----|----------|-------|-------|----------|
-| TC-F58-01 ◆ | P0 | CI first run | Open/refresh a PR against `release/**` | macOS, Android and rules-sync jobs go green — **never run on GitHub yet** |
+| TC-F58-01 ◆ | P0 | CI first run | Open/refresh a PR against `release/**` | macOS, Android and rules-sync jobs go green — **no successful run yet (2026-12-25)** |
 | TC-F58-02 ◆ | P0 | Broken test goes red | Push a deliberately failing test on a throwaway PR | CI red |
 | TC-F58-03 ◆ | P0 | `build-dmg.sh` end to end after review | `scripts/build-dmg.sh --version X` on a clean checkout | Signed DMG + `.sha256`; mounted-DMG re-verify passes; versions uniform |
 | TC-F58-04 ◆ | P1 | `sign-release.sh` with your keystore | Sign the unsigned APK; install over the previous release | `apksigner verify` OK; install succeeds |

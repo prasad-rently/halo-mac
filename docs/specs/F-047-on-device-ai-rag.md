@@ -1,6 +1,6 @@
 # F-047 — On-Device AI & Custom RAG (NFeat-125)
 
-> **Status:** 🗓 Planned · **Platform:** Desktop (Apple Silicon only)
+> **Status:** 🔧 Phase 3 (local retrieval) in the v2.5 betas; local generation (MLX) not started. Status as of 2026-12-25; current tracking in `FEATURE_ROADMAP.md`. · **Platform:** Desktop (Apple Silicon only)
 > **Depends on:** none · **Related:** F-046 (shares the "AI" surface)
 
 ---
