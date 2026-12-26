@@ -92,7 +92,7 @@ feasibility study (§6). iOS / Android assessed separately.
 | Performance — **memory leak tracker (F-023)** | ❌ | ❌ | Extends top-processes' per-app RAM sampling — same blocked capability (no public API on either OS to read another app's resident memory over time) | — | Won't do |
 | Performance — login items | ❌ | ❌ | No equivalent concept | — | Won't do |
 | Performance — VPN detection | ✅ | ✅ | NetworkExtension / ConnectivityManager | P2 | Assessed |
-| Performance — **speed test** | ✅ | ✅ | Socket-based; fully portable | P1 | **Android built** (Tools hub), merged into `release/v2.6`, unreleased, not run on a real phone; iOS not built |
+| Performance — **speed test** | ✅ | ✅ | Socket-based; fully portable | P1 | **Android built** (Tools hub), merged into `release/v2.6`, in v2.6.0-beta.1, not run on a real phone; iOS not built |
 | Performance — idle-app auto-quit | ❌ | ❌ | Can't kill other apps | — | Won't do |
 | **Applications** — list + uninstall | ❌ | 🟡 | Android PackageManager list + uninstall intent; iOS none | P3 | Assessed |
 | **Files — SpaceLens** | 🟡 | 🟡 | Scoped/granted dirs only | P2 | Assessed |
@@ -100,12 +100,12 @@ feasibility study (§6). iOS / Android assessed separately.
 | Files — Large files | 🟡 | 🟡 | Scoped | P3 | Assessed |
 | Files — Downloads manager | 🟡 | 🟡 | Downloads dir (Android) / Files (iOS) | P3 | Assessed |
 | Files — **Drive Speed (F-043)** | 🟡 | 🟡 | Benchmark internal storage; external limited (OTG Android) | P2 | Assessed |
-| Files — **Similar Photos / pHash (F-025)** | ✅ | ✅ | PhotoKit (`PHAsset`+DCT hash, Swift port) / MediaStore + Android port of same DCT algorithm | P1 | **Android built** (#69 via #78; move-to-Trash confirmation not run on the emulator), merged into `release/v2.6`, unreleased, not run on a real phone; iOS not built |
+| Files — **Similar Photos / pHash (F-025)** | ✅ | ✅ | PhotoKit (`PHAsset`+DCT hash, Swift port) / MediaStore + Android port of same DCT algorithm | P1 | **Android built** (#69 via #78; move-to-Trash confirmation not run on the emulator), merged into `release/v2.6`, in v2.6.0-beta.1, not run on a real phone; iOS not built |
 | Files — **iCloud Drive Analyzer (F-030)** | 🟡 | ❌ | iOS: document-picker-scoped folder enumeration only, same limit as SpaceLens; Android: no iCloud concept exists | P3 | Assessed |
 | Files — **Drive Health / S.M.A.R.T. (F-020)** | ❌ | ❌ | No public SMART/drive-health API on either OS — not a permission gap, a total API absence | — | Won't do |
 | **Clipboard history** | 🟡 | 🟡 | iOS current-only/foreground; Android 10+ limited → F-045 | P1 | F-045 clients built (below). Desktop history now persists across restarts (v2.4.1, v2.5.0-beta.2); Android keeps its synced history sealed (H-13) |
 | **Snippets / text expansion** | ✅ | ✅ | **Strong on mobile** (keyboard extension / IME) | P1 | Assessed ✓ (§9) |
-| **Actions** — clipboard/text transforms | ✅ | ✅ | JSON/base64/hash/QR/case… pure compute | P1 | **Android built** (Tools → Transform: JSON, sort, encode, hash, UUID, password, QR; checked against desktop-generated vectors), merged into `release/v2.6`, unreleased, not run on a real phone; iOS only per-item actions in Messages/Clipboard (e.g. OTP copy), no Tools screen |
+| **Actions** — clipboard/text transforms | ✅ | ✅ | JSON/base64/hash/QR/case… pure compute | P1 | **Android built** (Tools → Transform: JSON, sort, encode, hash, UUID, password, QR; checked against desktop-generated vectors), merged into `release/v2.6`, in v2.6.0-beta.1, not run on a real phone; iOS only per-item actions in Messages/Clipboard (e.g. OTP copy), no Tools screen |
 | Actions — system/dock/shell | ❌ | 🟡 | Mostly macOS-only; Android some via intents | P3 | Assessed |
 | **Ports manager** | ❌ | ❌ | No socket enumeration of other apps | — | Won't do |
 | **Menu Bar styles** | 🔵 | 🔵 | Reimagine: iOS Live Activity/widget; Android tile/notification | P2 | Assessed |
@@ -117,14 +117,14 @@ feasibility study (§6). iOS / Android assessed separately.
 | **Scheduled Reports / Weekly Digest (F-029)** | ✅ | ✅ | Local notifications + BGTaskScheduler/WorkManager + share sheet, all direct equivalents of already-assessed rows above | P2 | Assessed ✓ (§9) |
 | **Siri Shortcuts / App Intents** | ✅ | 🟡 | iOS App Intents (rich); Android App Actions (lighter) | P2 | Assessed |
 | **HaloShare (P2P)** | ✅ | ✅ | LocalSend v2 native peer — **built** on both (`ios/HaloShareKit`, `android/haloshare`); iOS discovery is HTTP-scan + manual (no multicast without Apple's restricted entitlement) | P0 | **In progress (F-050)** — iOS Share Extension and Android Sharesheet target added in v2.6; simulator/emulator-verified only |
-| **Code Beautifier** | ✅ | ✅ | Pure text/render + PNG export; fully portable | P1 | **Android built** (Tools → Code Image), merged into `release/v2.6`, unreleased, not run on a real phone; iOS not built |
+| **Code Beautifier** | ✅ | ✅ | Pure text/render + PNG export; fully portable | P1 | **Android built** (Tools → Code Image), merged into `release/v2.6`, in v2.6.0-beta.1, not run on a real phone; iOS not built |
 | System controls (mic/cam/DDC) | ❌ | ❌ | No mic-mute/DDC; own-screen brightness only | — | Won't do |
 | Launch at login | ❌ | 🟡 | Android BOOT_COMPLETED partial; iOS none | P3 | Assessed |
 | **AI assistant — cloud (F-046)** | ✅ | ✅ | Cloud providers portable; fewer agent tools on mobile | P1 | Assessed ✓ (§9) |
 | **AI — on-device (F-047)** | 🟡 | 🟡 | MLX is Mac-only → mobile uses Core ML / MLC-LLM / llama.cpp | P2 | Assessed |
-| **SMS console (F-044)** | 🟡 | ✅ | Android sync source; iOS viewer only | P0 | **Android sync source and iOS viewer built**, merged into `release/v2.6`, unreleased, not run on a real phone; stand-in backend only, not live Firebase |
-| **Expenditure (F-048)** | ✅ | ✅ | Parse device SMS (Android) / cloud (iOS) | P1 | Desktop v1 in the v2.5 betas; **Android half built as F-056**, merged into `release/v2.6`, unreleased, not run on a real phone; iOS not built (cloud sync is undecided) |
-| **Clipboard sync (F-045)** | 🟡 | 🟡 | F-045 (AccessibilityService Android) | P1 | **Android and iOS built** (iOS: explicit send, receive only while open), merged into `release/v2.6`, unreleased, not run on a real phone; Android background capture unverified |
+| **SMS console (F-044)** | 🟡 | ✅ | Android sync source; iOS viewer only | P0 | **Android sync source and iOS viewer built**, merged into `release/v2.6`, in v2.6.0-beta.1, not run on a real phone; stand-in backend only, not live Firebase |
+| **Expenditure (F-048)** | ✅ | ✅ | Parse device SMS (Android) / cloud (iOS) | P1 | Desktop v1 in v2.5.0; **Android half built as F-056**, merged into `release/v2.6`, in v2.6.0-beta.1, not run on a real phone; iOS not built (cloud sync is undecided) |
+| **Clipboard sync (F-045)** | 🟡 | 🟡 | F-045 (AccessibilityService Android) | P1 | **Android and iOS built** (iOS: explicit send, receive only while open), merged into `release/v2.6`, in v2.6.0-beta.1, not run on a real phone; Android background capture unverified |
 | **Browser Cleaner (F-024)** | ❌ | ❌ | Sandbox blocks reading/deleting another app's (browser's) data entirely | — | Won't do |
 | **Permission Auditor (F-016)** | ❌ | 🟡 | iOS exposes zero introspection into other apps' TCC/permission grants — no viable path; Android `PackageManager` can enumerate other installed apps' declared + granted permissions, gated by `QUERY_ALL_PACKAGES` visibility and Play policy | P3 | Assessed ✓ (§9) |
 | **Security Posture Dashboard (F-019)** | ❌ | 🟡 | Both OSes block reading passcode/encryption/Find-My status from 3rd-party apps → reimagine as an advisory checklist + Settings deep-links only, no automated pass/fail scoring | P3 | Assessed ✓ (§9) |
@@ -133,11 +133,11 @@ feasibility study (§6). iOS / Android assessed separately.
 | **Lethe — anonymous ephemeral chat (F-052)** | ✅ | ✅ | **Already built.** The Lethe Flutter app ships on both platforms against the same relay; desktop is the new client, not the other way round | P2 | Assessed |
 | **Lucky Draw Avatars (F-053)** | ✅ | ✅ | Emoji, monogram, bundled packs and ring rendering are the same kind of work as F-051 itself. Photos are *easier* on a phone: `PHPickerViewController` / the Android Photo Picker need **no permission**. Face-centred crop = Vision (iOS) / ML Kit Face Detection (Android). Rides on the F-051 mobile port | P2 | Assessed ✓ (§9) |
 | **Build Artifact Cleaner (F-054)** | ❌ | ❌ | No developer build trees on a phone; both mobile sandboxes forbid enumerating or deleting outside the app's own container — the same blocker as Browser Cleaner (F-024) | — | Won't do |
-| **Android background receiving & sharing (F-055)** | ❌ | ✅ | Android: foreground service (`dataSync`) hosting the HaloShare receiver + clipboard stream, Sharesheet target, multicast with a scoped `MulticastLock`. iOS cannot hold a background listener (MR-OS-2 iOS clause) and multicast needs a restricted entitlement | P0 | **Android 🔧 built**, merged into `release/v2.6`, unreleased, not run on a real phone; emulator checks were on pre-review code; real multicast, Doze/OEM **not verified (V-6)**. iOS ❌ (only a short background-transfer grace period) |
-| **Expenditure on the phone (F-056)** | 🟡 | ✅ | Android parses the device's own SMS with the same pattern pack and a sealed local ledger; iOS has no SMS read API → cloud-fed viewer only, a v2.7 decision (`V2.7-11`) | P1 | **Android 🔧 built**, merged into `release/v2.6`, unreleased, not run on a real phone; JVM-tested only (V-7); parser false positives fixed in #65. iOS not built |
-| **Cloud setup assistant (F-057)** | 🟡 | ✅ | "Check my database" per-path probe on the phone (Kotlin twin of the Mac engine); iOS gets it with the iOS client | P1 | **Android and iOS 🔧 built** ("Check database"), merged into `release/v2.6`, unreleased, not run on a real phone; stubs/stand-in only |
-| **Sent-message sync (F-044, opt-in)** | ❌ | ✅ | Android uploads sent SMS; the Mac console shows them. iOS has no SMS read API | P2 | **Android and desktop 🔧 built** (#70 via #78, #71), merged into `release/v2.6`, unreleased, not run on a real phone; no real sent row has been uploaded even on the emulator |
-| **Mobile Home dashboard & design system** | ✅ | ✅ | Desktop visual language; status, tiles and quick actions | P1 | **Built on both** (#77, #78), merged into `release/v2.6`, unreleased, not run on a real phone |
+| **Android background receiving & sharing (F-055)** | ❌ | ✅ | Android: foreground service (`dataSync`) hosting the HaloShare receiver + clipboard stream, Sharesheet target, multicast with a scoped `MulticastLock`. iOS cannot hold a background listener (MR-OS-2 iOS clause) and multicast needs a restricted entitlement | P0 | **Android 🔧 built**, merged into `release/v2.6`, in v2.6.0-beta.1, not run on a real phone; emulator checks were on pre-review code; real multicast, Doze/OEM **not verified (V-6)**. iOS ❌ (only a short background-transfer grace period) |
+| **Expenditure on the phone (F-056)** | 🟡 | ✅ | Android parses the device's own SMS with the same pattern pack and a sealed local ledger; iOS has no SMS read API → cloud-fed viewer only, a v2.7 decision (`V2.7-11`) | P1 | **Android 🔧 built**, merged into `release/v2.6`, in v2.6.0-beta.1, not run on a real phone; JVM-tested only (V-7); parser false positives fixed in #65. iOS not built |
+| **Cloud setup assistant (F-057)** | 🟡 | ✅ | "Check my database" per-path probe on the phone (Kotlin twin of the Mac engine); iOS gets it with the iOS client | P1 | **Android and iOS 🔧 built** ("Check database"), merged into `release/v2.6`, in v2.6.0-beta.1, not run on a real phone; stubs/stand-in only |
+| **Sent-message sync (F-044, opt-in)** | ❌ | ✅ | Android uploads sent SMS; the Mac console shows them. iOS has no SMS read API | P2 | **Android and desktop 🔧 built** (#70 via #78, #71), merged into `release/v2.6`, in v2.6.0-beta.1, not run on a real phone; no real sent row has been uploaded even on the emulator |
+| **Mobile Home dashboard & design system** | ✅ | ✅ | Desktop visual language; status, tiles and quick actions | P1 | **Built on both** (#77, #78), merged into `release/v2.6`, in v2.6.0-beta.1, not run on a real phone |
 | **Release engineering (F-058)** | n/a | n/a | Repo-level CI / DMG / APK-signing plumbing — not a desktop capability with a phone equivalent | — | n/a (🔧 merged #56; recorded so the governance rule is visibly satisfied) |
 
 ---
@@ -145,7 +145,7 @@ feasibility study (§6). iOS / Android assessed separately.
 
 ## 4. Mobile-first backlog (prioritized)
 
-> **2026-12-25:** built in `release/v2.6` (unreleased): all of Tier 0; on Android also Code Beautifier, speed test, clipboard transforms and Similar Photos (Tier 1). The iOS ports of those four are not built.
+> **2026-12-25:** built in `release/v2.6` (released in v2.6.0-beta.1): all of Tier 0; on Android also Code Beautifier, speed test, clipboard transforms and Similar Photos (Tier 1). The iOS ports of those four are not built.
 
 Ordered build queue for Halo Mobile. **P0 = the already-specced first wave.**
 
