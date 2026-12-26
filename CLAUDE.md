@@ -1521,6 +1521,8 @@ Registered alongside the clipboard shortcut in `HotkeyManager.start()`. Toggle b
 - **Display** (6): Toggle Dark Mode, Screenshot to Clipboard, Screenshot Region, Screenshot with Timer, Toggle Desktop Icons, Open Display Settings
 - **Audio** (5): Mute Microphone, Unmute Microphone, Set Volume 25%, Set Volume 75%, Toggle Do Not Disturb
 
+**Native actions (v2.7):** new actions implement `ActionFeature` in their own file under `Core/Actions/Features/` and are listed once in `ActionRegistry` (`Core/Actions/ActionFeature.swift`). Their command is `.native(id)`; they appear under the **Everyday** category and in ⌘⇧A. Do not use `networksetup -getairportnetwork` for the Wi-Fi name (it reports "not associated" on current macOS); use `WiFiSupport`. Inside a browser `tell` block in AppleScript, `tab` means a browser tab, not the tab character.
+
 **Custom actions** persisted to `UserDefaults["haloCustomActions"]` as JSON-encoded `[ActionItem]`.
 Usage counts persisted separately to `UserDefaults["haloActionUsage"]` so built-in counts survive app updates.
 
