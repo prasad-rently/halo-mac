@@ -49,6 +49,19 @@ final class ActionSettingsStore: ObservableObject {
         } else {
             enabledKeys = ActionSettingsStore.defaultEnabledKeys
         }
+        enableNewNativeActions()
+    }
+
+    /// Native actions appear on the Actions screen the first time they ship, including for
+    /// people with a saved selection. Each is added once, so switching it off sticks.
+    private func enableNewNativeActions() {
+        let seenKey = "actionSeenNativeKeys"
+        let seen = Set(UserDefaults.standard.stringArray(forKey: seenKey) ?? [])
+        let fresh = Set(ActionRegistry.actions.map(\.stableKey)).subtracting(seen)
+        guard !fresh.isEmpty else { return }
+        enabledKeys.formUnion(fresh)
+        UserDefaults.standard.set(Array(seen.union(fresh)), forKey: seenKey)
+        save()
     }
 
     // MARK: - Default enabled set
