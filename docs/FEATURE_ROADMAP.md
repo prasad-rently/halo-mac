@@ -231,20 +231,20 @@ New entries in the Actions module, category **Everyday**. Each is a Swift `Actio
 
 | ID | Action | Group | Status |
 |---|---|---|---|
-| F-059 | Show Wi-Fi Password works again | First batch | 🔧 Built, in review |
-| F-060 | Share Wi-Fi as QR code | First batch | 🔧 Built, in review |
-| F-061 | Join Wi-Fi from QR code (camera, screen, image) | First batch | 🔧 Built, in review |
+| F-059 | Show Wi-Fi Password works again | First batch | 🔧 Built, in review (#93) |
+| F-060 | Share Wi-Fi as QR code | First batch | 🔧 Built, in review (#94) |
+| F-061 | Join Wi-Fi from QR code (camera, screen, image) | First batch | 🔧 Built, in review (#95) |
 | F-062 | Send Wi-Fi to another Mac (HaloShare + Join button) | Later | 🗓 Planned |
-| F-063 | Close duplicate Chrome/Safari tabs | First batch | 🔧 Built, in review |
-| F-064 | Open Jira ticket / my tickets | First batch | 🔧 Built, in review |
-| F-065 | Copy text from screen | First batch | 🔧 Built, in review |
-| F-066 | Scan QR code on screen | Daily utilities | 🔧 Built, in review |
-| F-067 | Clean tracking from a copied link | Daily utilities | 🔧 Built, in review |
-| F-068 | Keep the Mac awake | Daily utilities | 🔧 Built, in review |
-| F-069 | Switch audio output | Daily utilities | 🔧 Built, in review |
-| F-070 | Reset Wi-Fi connection | Daily utilities | 🔧 Built, in review |
-| F-071 | Merge and compress PDFs | Daily utilities | 🔧 Built, in review |
-| F-072 | Start work / end work app sets | Daily utilities | 🔧 Built, in review |
+| F-063 | Close duplicate Chrome/Safari tabs | First batch | 🔧 Built, in review (#96) |
+| F-064 | Open Jira ticket / my tickets | First batch | 🔧 Built, in review (#97) |
+| F-065 | Copy text from screen | First batch | 🔧 Built, in review (#98) |
+| F-066 | Scan QR code on screen | Daily utilities | 🔧 Built, in review (#99) |
+| F-067 | Clean tracking from a copied link | Daily utilities | 🔧 Built, in review (#100) |
+| F-068 | Keep the Mac awake | Daily utilities | 🔧 Built, in review (#101) |
+| F-069 | Switch audio output | Daily utilities | 🔧 Built, in review (#102) |
+| F-070 | Reset Wi-Fi connection | Daily utilities | 🔧 Built, in review (#103) |
+| F-071 | Merge and compress PDFs | Daily utilities | 🔧 Built, in review (#104) |
+| F-072 | Start work / end work app sets | Daily utilities | 🔧 Built, in review (#105) |
 | F-073 | AirDrop a link, file or clipboard text | Later | 🗓 Planned |
 | F-074 | Save and restore browser tab sets | Later | 🗓 Planned |
 | F-075 | Jira: branch name from ticket, create/close (API token) | Later | 🗓 Planned |
