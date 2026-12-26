@@ -20,7 +20,7 @@ final class ActionLibrary: ObservableObject {
     // MARK: - Load / Save
 
     func reload() {
-        var all = ActionLibrary.predefined
+        var all = ActionLibrary.predefined + ActionRegistry.actions
 
         // Merge saved usage counts into predefined entries
         if let usageData = UserDefaults.standard.data(forKey: usageKey),
