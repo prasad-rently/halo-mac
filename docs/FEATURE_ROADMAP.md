@@ -15,6 +15,20 @@
 
 ---
 
+## Where we stand (2026-12-27)
+
+| Version | State | What it holds | What is left |
+|---|---|---|---|
+| **2.4.x** | Released; last is **2.4.2** | F-001 – F-043 and F-046 (skipped items excepted), F-050 desktop/mobile base, F-051 Lucky Draw, F-052 Lethe, clipboard persistence and Port Manager TCP fixes | Closed. No further 2.4 releases planned |
+| **2.5.0** | **Current stable** | Cloud line on desktop (F-044, F-045, F-048), F-047 retrieval only, F-053 core, BUG-001 fix, widget fix | No live Firebase or real-phone check has been recorded |
+| **2.6.0-beta.1** | Pre-release from `release/v2.6` | Hardening H-01…H-21, F-053 completion, F-054, F-055, F-056, F-057, F-058, Android and iOS apps | Click-through, real phone, real Firebase, sandboxed build (T-1…T-9, V-1…V-10); APK signing; notarisation; H-11 partial, H-17 open |
+| **2.7** | Backlog, not started | See [v2.7 backlog](#v27-backlog--blocked-or-too-large-for-v26) | Mostly blocked on devices, accounts, certificates or art |
+| **Unscheduled** | Built on a branch, never merged | External drive indexer (`feat/f051-external-drive-indexer`, 10 commits); per-display brightness and Night Shift (`feat/phase2-display-brightness`, 1 commit) | Owner decides whether to rebase and ship, or drop |
+
+`main` carries 2.5.0. The only branches kept are `main`, `release/v2.5`, `release/v2.6` and the two unmerged feature branches above.
+
+---
+
 ## Pipeline Status
 
 | ID | Feature | Status | Effort | Depends On |
@@ -60,40 +74,36 @@
 | [F-041](#f-041--shareable-action-configurations) | Shareable Action Configurations | ✅ Done | 2 d | Actions module |
 | [F-042](#f-042--siri-shortcuts--app-intents) | Siri Shortcuts / App Intents | ✅ Done | 4 d | AppState |
 | [F-043](#f-043--drive-read--write-speed-test-nfeat-121) | Drive Read & Write Speed Test (NFeat-121) | ✅ Done | 2 d | Files module |
-| [F-044](#f-044--shared-sms-console-nfeat-122) | Shared SMS Console (NFeat-122) | 🔧 Desktop in v2.5 betas; Android sync source and iOS viewer built (v2.6, unreleased) — **not yet run against a live Firebase project or a real phone** | ~2 wk so far | Halo Mobile (device side) |
-| [F-045](#f-045--cross-device-clipboard-sync-nfeat-123) | Cross-Device Clipboard Sync (NFeat-123) | 🔧 Desktop in v2.5 betas; Android and iOS clients built (v2.6, unreleased) — **not yet run against live Firebase; background capture unverified on a real phone** | ~1 wk so far | F-044 core |
+| [F-044](#f-044--shared-sms-console-nfeat-122) | Shared SMS Console (NFeat-122) | 🔧 Desktop in v2.5.0; Android sync source and iOS viewer built (v2.6.0-beta.1) — **not yet run against a live Firebase project or a real phone** | ~2 wk so far | Halo Mobile (device side) |
+| [F-045](#f-045--cross-device-clipboard-sync-nfeat-123) | Cross-Device Clipboard Sync (NFeat-123) | 🔧 Desktop in v2.5.0; Android and iOS clients built (v2.6.0-beta.1) — **not yet run against live Firebase; background capture unverified on a real phone** | ~1 wk so far | F-044 core |
 | [F-046](#f-046--ai-querying--cloud-providers-nfeat-124) | AI Querying — Cloud Providers (NFeat-124) | ✅ Done | Desktop | none |
 | [F-047](#f-047--on-device-ai--custom-rag-nfeat-125) | On-Device AI & Custom RAG (NFeat-125) | 🔧 Phase 3 only (local retrieval + opt-in assistant search) in v2.5; local generation (MLX, Phases 0–2) **not started** | ~1 wk so far | none |
-| [F-048](#f-048--personal-expenditure-tracker-nfeat-126) | Personal Expenditure Tracker (NFeat-126) | 🔧 Desktop v1 in v2.5 betas; Android half = F-056 — parser unit-tested; **never run over real synced SMS** | ~1 wk so far | F-044 |
-| [F-049](#f-049--halo-mobile-app-product-line) | Halo Mobile App (product line) | 🔧 Android and iOS apps integrated in `release/v2.6` (#78, #77), unreleased — tests, emulator/Simulator and stand-in backend only; **not run on a real phone or against real Firebase** | TBD | F-044, F-045, F-050 |
-| [F-050](#f-050--haloshare-mobile--desktop-nfeat-127) | HaloShare Mobile ↔ Desktop (NFeat-127) | 🔧 In v2.4; iOS Share Extension and Android Sharesheet/background added in v2.6 (unreleased) — **not yet run on a real device or against official LocalSend** | ~6 d so far | HaloShare (LocalSend) |
+| [F-048](#f-048--personal-expenditure-tracker-nfeat-126) | Personal Expenditure Tracker (NFeat-126) | 🔧 Desktop v1 in v2.5.0; Android half = F-056 — parser unit-tested; **never run over real synced SMS** | ~1 wk so far | F-044 |
+| [F-049](#f-049--halo-mobile-app-product-line) | Halo Mobile App (product line) | 🔧 Android and iOS apps in v2.6.0-beta.1 (#78, #77) — tests, emulator/Simulator and stand-in backend only; **not run on a real phone or against real Firebase** | TBD | F-044, F-045, F-050 |
+| [F-050](#f-050--haloshare-mobile--desktop-nfeat-127) | HaloShare Mobile ↔ Desktop (NFeat-127) | 🔧 In v2.4; iOS Share Extension and Android Sharesheet/background added in v2.6.0-beta.1 — **not yet run on a real device or against official LocalSend** | ~6 d so far | HaloShare (LocalSend) |
 | [F-051](#f-051--lucky-draw-spinner-wheel-nfeat-128) | Lucky Draw Spinner Wheel (NFeat-128) | ✅ Done | ~6 d | CelebrationOverlay (F-037) |
 | [F-052](#f-052--lethe-anonymous-ephemeral-chat-nfeat-129) | Lethe — Anonymous Ephemeral Chat (NFeat-129) | 🔧 Merged to v2.4 — ship gate (Mac ↔ real phone) not yet run | ~8 d | Keychain, `AlertManager` |
-| [F-053](#f-053--lucky-draw-avatars-nfeat-130) | Lucky Draw Avatars (NFeat-130) | 🔧 Core in v2.5 betas (#54); completion C-1…C-4 merged into `release/v2.6` (#57), unreleased — not clicked through, hero flight not seen on screen, 60 fps unmeasured; animated + caricature ⛔ await art | ~8–10 d | F-051 |
-| [F-054](#f-054--build-artifact-cleaner-nfeat-131) | Build Artifact Cleaner (NFeat-131) | 🔧 Merged into `release/v2.6` (#59, #66 incl. Settings → Cleanup and "In use"), unreleased — **pane never viewed on screen; permanent removal hidden in sandboxed builds; UI tests not built** | ~7–9 d | BUG-001 |
-| [BUG-001](#bug-001--cleanup-no-rescan-and-stale-cross-category-items) | Cleanup: no rescan + stale cross-category items | 🔧 Fix in v2.5 betas (#53); v2.6 hardening H-02/03/05 merged into `release/v2.6` (#60, #68) — **not clicked through (T-1 ◆)** | ~2.5–3 d | none (blocks F-054) |
-| [F-055](#f-055--android-background-receiving--sharing) | Android Background Receiving & Sharing | 🔧 Merged into `release/v2.6` (via #78), unreleased — **emulator checks were on pre-review code; real multicast, Doze/OEM NOT verified (V-6)** | ~8 d | F-050, F-049 |
-| [F-056](#f-056--expenditure-on-the-phone-f-048-mobile-half) | Expenditure on the Phone (F-048 mobile half) | 🔧 Merged into `release/v2.6` (#58 via #78; parser fixes #65), unreleased — **JVM-tested; real Keystore, screen on a phone, real bank SMS NOT verified (V-7)** | ~7 d | F-048, F-049 |
-| [F-057](#f-057--cloud-setup-assistant) | Cloud Setup Assistant | 🔧 Merged into `release/v2.6` (desktop + Android via #78; iOS via #77), unreleased — **stubs/stand-in only; NOT verified against real Firebase (V-2)** | ~4 d | F-044, F-045 |
-| [F-058](#f-058--release-engineering) | Release Engineering (CI, DMG, APK signing) | 🔧 Merged into `release/v2.6` (#56), unreleased — **CI first passed 2026-12-25** (first green run on the #87 branch, 2026-12-25) | ~4 d | none |
+| [F-053](#f-053--lucky-draw-avatars-nfeat-130) | Lucky Draw Avatars (NFeat-130) | 🔧 Core in v2.5.0 (#54); completion C-1…C-4 merged into `release/v2.6` (#57), in v2.6.0-beta.1 — not clicked through, hero flight not seen on screen, 60 fps unmeasured; animated + caricature ⛔ await art | ~8–10 d | F-051 |
+| [F-054](#f-054--build-artifact-cleaner-nfeat-131) | Build Artifact Cleaner (NFeat-131) | 🔧 Merged into `release/v2.6` (#59, #66 incl. Settings → Cleanup and "In use"), in v2.6.0-beta.1 — **pane never viewed on screen; permanent removal hidden in sandboxed builds; UI tests not built** | ~7–9 d | BUG-001 |
+| [BUG-001](#bug-001--cleanup-no-rescan-and-stale-cross-category-items) | Cleanup: no rescan + stale cross-category items | 🔧 Fix in v2.5.0 (#53); v2.6 hardening H-02/03/05 merged into `release/v2.6` (#60, #68) — **not clicked through (T-1 ◆)** | ~2.5–3 d | none (blocks F-054) |
+| [F-055](#f-055--android-background-receiving--sharing) | Android Background Receiving & Sharing | 🔧 Merged into `release/v2.6` (via #78), in v2.6.0-beta.1 — **emulator checks were on pre-review code; real multicast, Doze/OEM NOT verified (V-6)** | ~8 d | F-050, F-049 |
+| [F-056](#f-056--expenditure-on-the-phone-f-048-mobile-half) | Expenditure on the Phone (F-048 mobile half) | 🔧 Merged into `release/v2.6` (#58 via #78; parser fixes #65), in v2.6.0-beta.1 — **JVM-tested; real Keystore, screen on a phone, real bank SMS NOT verified (V-7)** | ~7 d | F-048, F-049 |
+| [F-057](#f-057--cloud-setup-assistant) | Cloud Setup Assistant | 🔧 Merged into `release/v2.6` (desktop + Android via #78; iOS via #77), in v2.6.0-beta.1 — **stubs/stand-in only; NOT verified against real Firebase (V-2)** | ~4 d | F-044, F-045 |
+| [F-058](#f-058--release-engineering) | Release Engineering (CI, DMG, APK signing) | 🔧 Merged into `release/v2.6` (#56), in v2.6.0-beta.1 — **CI first passed 2026-12-25** (#87 branch) | ~4 d | none |
 
 > **Status legend:** ✅ Done · 📋 Queued (next up) · 🗓 Planned (user-requested, spec pending discussion) · 💡 Future Idea (unsolicited) · ⏭ Skipped · 🔧 Built, but not yet released and/or not validated against its ship gate
 
 ---
 
-## Pending (2026-12-25)
+## Pending (2026-12-27)
 
-The single list of open work. State it was taken from: `rc/v2.6.0-beta.1` @ `73cfa21`. v2.6 is **not released** (PR #83, the RC line into `release/v2.6`, is open). Released: v2.4.0, v2.4.1 (stable), v2.5.0-beta.1 and beta.2 (pre-releases).
-
-### Merged 2026-12-25
-
-**PR #87** (into `rc/v2.6.0-beta.1`, not in any release): the CI compile error; code injection in "Generate QR Code"; clipboard actions rewriting backslashes; the dead Run Smart Scan command and Settings controls; Port Manager showing no TCP ports; the scheduled scan defaulting to midnight; the wrapped "Downloads" tab; the clipboard storage meter. CI passed on all three jobs for that branch (run 51688509953). **The missing TCP ports bug is still in the released v2.4.1 and v2.5.0-beta.2.**
+The single list of open work, against `release/v2.6` at the 2.6.0-beta.1 tag. Released: v2.4.0 – v2.4.2, **v2.5.0 (stable)**, v2.6.0-beta.1 (pre-release). The fixes of #87 (CI compile error, "Generate QR Code" injection, clipboard backslashes, Run Smart Scan and Settings controls, Port Manager TCP list, scan schedule default) are all in 2.5.0 and 2.6.0-beta.1. There are no open pull requests. Rows below other than the CI one have not been re-checked since 2026-12-25.
 
 ### Can be built and tested without the owner
 
 | Item | Size | Where | Done when |
 |---|:---:|---|---|
-| Patch releases carrying the Port Manager TCP fix (v2.4.2, v2.5 beta) | S | cherry-pick of #87 | TCP listeners listed in a released build |
+| Lethe issues #41 and #42 are still open although the fix (#43) is in v2.5.0 | S | GitHub | Issues closed |
 | Package tests leave large files in the temp folder | S | `ios/HaloShareKit` tests | No `hsk-*` folders remain after a run |
 | Lucky Draw FR-15 "copy full history" and FR-19 per-roster confetti toggle | S | `RosterPanelView.swift`, `LuckyDrawViewModel.swift`, `DrawModels.swift` | History copies; toggle persists; old rosters still decode |
 | Android speed test reportedly shows 0 ms latency when every ping fails (from PR #74's notes; not re-checked in code) | S | `android/halotools`, `SpeedTestScreen.kt` | Shows "unavailable"; unit test |
@@ -107,7 +117,7 @@ The single list of open work. State it was taken from: `rc/v2.6.0-beta.1` @ `73c
 
 | What is needed | Items waiting on it |
 |---|---|
-| A merge / release decision | PR #83; any v2.6 beta; closing issues #41 and #42 (Lethe join confirmation and history encryption are in the code) |
+| A release decision | Calling v2.6 stable |
 | Real phone, SIM and own Firebase project | V-1…V-7, T-1…T-9 (none has a recorded result), Lethe Mac ↔ phone ship gate |
 | A GUI session (screen, Accessibility permission) | Build Artifacts pane, Lucky Draw hero flight and fps (V-8), H-17 sidebar canary, `HaloUITests`, widget rendering |
 | Sandbox-signed build / other devices | V-9 sandboxed release, V-10 official LocalSend |
@@ -115,17 +125,17 @@ The single list of open work. State it was taken from: `rc/v2.6.0-beta.1` @ `73c
 | Hosting and secrets | Signature update endpoint (`api.halo.mac` is not a delegated TLD, so updates cannot work), Sentry DSN, privacy-policy and support URLs |
 | Art | Lucky Draw caricatures and animated emoji |
 | Large downloads | F-047 MLX models |
-| A design decision | HaloShare TLS; expenditure cloud sync; reply/MMS; hub shows previous or latest winner; first-run opt-in for the Build Artifacts auto-scan; encrypting desktop clipboard history at rest; whether actions that run `rm -rf` must follow the `trashItem`-only rule; the unmerged external-drive indexer (`feat/f051-external-drive-indexer`, also named F-051); PR #1 (conflicting); `main`, 394 commits behind the RC line |
+| A design decision | HaloShare TLS; expenditure cloud sync; reply/MMS; hub shows previous or latest winner; first-run opt-in for the Build Artifacts auto-scan; encrypting desktop clipboard history at rest; whether actions that run `rm -rf` must follow the `trashItem`-only rule; ship or drop the unmerged external-drive indexer (also named F-051) and display-brightness branches |
 
 ### Clipboard history persistence (shipped)
 
-Clipboard history, pinned items included, is now saved across app restarts: released in **v2.4.1** and **v2.5.0-beta.2**, and on the v2.6 RC line (#84, #85, #86). It is stored in `~/Library/Application Support/Halo/clipboard/`, readable only by the user account and **not encrypted**; removed entries are deleted outright, not trashed. Secrets marked by password managers, Halo's generated and Wi-Fi passwords and Lethe invite links are not recorded. Manual cases TC-CLIP-09…14 are unrun.
+Clipboard history, pinned items included, is now saved across app restarts: released in **v2.4.1**, **v2.5.0** and **v2.6.0-beta.1** (#84, #85, #86). It is stored in `~/Library/Application Support/Halo/clipboard/`, readable only by the user account and **not encrypted**; removed entries are deleted outright, not trashed. Secrets marked by password managers, Halo's generated and Wi-Fi passwords and Lethe invite links are not recorded. Manual cases TC-CLIP-09…14 are unrun.
 
 ---
 
-## v2.4 scope & status (as of `release/v2.4` @ `6ee0a21`, 2026-10-24)
+## v2.4 scope & status (released; historical record as of 2026-10-24)
 
-The repo had no written v2.4 scope; this is the reconciled picture as of 2026-10-24. **Update 2026-12-25:** v2.4.0 and v2.4.1 have since been released, and the F-044/045/047/048 rows below were overtaken by v2.5.
+The repo had no written v2.4 scope; this is the reconciled picture as of 2026-10-24. **Update 2026-12-27:** v2.4.0 – v2.4.2 have since been released, PR #1 is closed, and the F-044/045/047/048 rows below were overtaken by v2.5.
 
 **In v2.4**
 
@@ -150,7 +160,7 @@ The repo had no written v2.4 scope; this is the reconciled picture as of 2026-10
 
 ---
 
-## v2.5 scope & status (branch `feat/v2.5-cloud-line`, cut from `release/v2.4` @ `92636ec`)
+## v2.5 scope & status (released as 2.5.0; scope record)
 
 Theme: **land the cloud line.** F-044/F-045/F-048 were built in July on `feature/f-044-cloud-foundation` (PR #7) and never merged. Full plan and evidence: [`V2_5_PLAN.md`](V2_5_PLAN.md).
 
@@ -180,11 +190,11 @@ Theme: **land the cloud line.** F-044/F-045/F-048 were built in July on `feature
 
 ---
 
-## v2.6 scope & status — "stabilise, finish, clean up" (merged into `release/v2.6`; not released)
+## v2.6 scope & status — "stabilise, finish, clean up" (2.6.0-beta.1 pre-release)
 
 Theme: make v2.5 trustworthy and complete, ship the one fully specified new desktop feature, and make releases repeatable. **Admission rule:** only work that can be completed and verified without a physical device, account, certificate, artwork or owner decision — see [`V2_6_PLAN.md`](V2_6_PLAN.md) §2. Everything else is in the v2.7 backlog below. Estimates are rough engineer-days (total ≈ 58, ≈ 67 with a 15 % buffer; two parallel tracks ≈ 6–7 weeks); they are not commitments and actuals were not tracked.
 
-**State on 2026-12-25:** all the v2.6 work is merged into `release/v2.6` (2026-11-07; the Android branches through #78 and the iOS branches through #77, so some superseded PRs still show as open on GitHub). PR #83 (RC line into `release/v2.6`) is open; nothing is released. **The owner has not run any of T-1…T-9 or V-1…V-10.** Nothing below is ✅ for anything touching a real phone, a real Firebase project, a screen, or the sandboxed build. Plan and record: [`V2_6_PLAN.md`](V2_6_PLAN.md).
+**State on 2026-12-27:** all v2.6 work is merged into `release/v2.6` and published as the pre-release 2.6.0-beta.1. It was installed over 2.5.0 on one Mac with data preserved. **The owner has not run any of T-1…T-9 or V-1…V-10.** Nothing below is ✅ for anything touching a real phone, a real Firebase project, a screen, or the sandboxed build. Plan and record: [`V2_6_PLAN.md`](V2_6_PLAN.md).
 
 | Order | Item | One line | Effort | Status | Spec / PR |
 |---|---|---|---|---|---|
@@ -213,7 +223,7 @@ Theme: make v2.5 trustworthy and complete, ship the one fully specified new desk
 
 **Verification debt (needs a real device/account/screen — never marked ✅ from an emulator or JVM run):** V-1 real SMS → Mac · V-2 live Firebase ciphertext + rules, F-057's check, H-21 rename · V-3 background clipboard on the owner's phone, H-15 a11y config · V-4 camera QR · V-5 delete-mirroring · V-6 foreground service under Doze/OEM, real multicast · V-7 expenditure on real bank SMS, real Keystore ledger · V-8 avatars at real roster sizes / hero flight on screen · V-9 sandboxed release build (F-053/F-054 paths) · V-10 official LocalSend. Cases: `MANUAL_TEST_PLAN.md` §20.6–§20.7.
 
-**Open review findings carried (2026-12-25):** H-11 on-screen fps and Instruments · H-17 sidebar canary · F-053 hub shows the last winner (`history.first`) and the C-3 readout sits in the roster panel, not Settings · F-054 auto-rescan TCC prompts and `*`-ignoring enclosing repo (not re-checked) · F-055 notification-denied behaviour (not re-checked). Closed since 2026-11-01: parser false positives (#65), H-05 gaps (#68), H-13 `CloudStore` load distinction, BUG-001 OQ-4, F-054 "Active" items no longer permanent-eligible. Details: `V2_6_PLAN.md` §6; open work: [Pending](#pending-2026-12-25).
+**Open review findings carried (2026-12-25):** H-11 on-screen fps and Instruments · H-17 sidebar canary · F-053 hub shows the last winner (`history.first`) and the C-3 readout sits in the roster panel, not Settings · F-054 auto-rescan TCC prompts and `*`-ignoring enclosing repo (not re-checked) · F-055 notification-denied behaviour (not re-checked). Closed since 2026-11-01: parser false positives (#65), H-05 gaps (#68), H-13 `CloudStore` load distinction, BUG-001 OQ-4, F-054 "Active" items no longer permanent-eligible. Details: `V2_6_PLAN.md` §6; open work: [Pending](#pending-2026-12-27).
 
 ## v2.7 backlog — blocked or too large for v2.6
 
@@ -234,7 +244,7 @@ Each item names its blocker and what unblocks it (`V2.7-xx` IDs are reserved her
 | V2.7-12…17 | Mobile ports. Built for Android in v2.6: Similar Photos, code beautifier, speed test (#69, #74 via #78). Still open: iOS Similar Photos and beautifier/tools, Lucky Draw mobile, usage insights, snippets, Downloads/drive speed, Android-only auditors | capacity | `HALO_MOBILE_ROADMAP.md` priorities |
 | V2.7-18…23 | Reply to SMS, MMS, F-048 AI parsing, Lethe Android AC-1 on a real phone, clipboard images (sent-message sync was built in v2.6: #70 via #78, #71) | various | not specified |
 | V2.7-24 | Remaining v2.6 review items: H-11 on-screen measurement, H-17 canary, XPC git helper for sandboxed F-054 (parser fixes #65, H-05 gaps #68, F-054 Settings and "In use" #66 are done) | review | owner prioritisation |
-| HK-1…5 | `main` is 394 commits behind `rc/v2.6.0-beta.1` (counted 2026-12-25); PR #1 (open on purpose); two things called "F-051"; old local installs; worktree/branch sprawl | owner decisions | owner's word — never done by Claude unprompted |
+| HK-1…5 | Done 2026-12-27: `main` moved to 2.5.0, stale PRs closed (including #1), merged branches and worktrees removed. Left: two things called "F-051"; old local installs | owner decision | owner |
 
 ---
 
@@ -255,7 +265,7 @@ Each item names its blocker and what unblocks it (`V2.7-xx` IDs are reserved her
 | ✅ | macOS Widget — Small / Medium / Large | Initial commit |
 | ✅ | Widget live-data pipeline (App Group, 60-s reload) | Initial commit |
 | ✅ | Dual entitlements (debug non-sandboxed / release sandboxed) | Initial commit |
-| ✅ | Phase 2 · Display Brightness + Night Shift | PR branch `feat/phase2-display-brightness` |
+| 🔧 | Phase 2 · Display Brightness + Night Shift — **never merged**, not in any release | branch `feat/phase2-display-brightness` |
 | ✅ | Phase 3 · 12 monitoring features (P3-01 → P3-12) | PR #4 `feat/phase3-monitoring` |
 | ✅ | F-001 · GPU Metrics Dashboard Card | PR #4 `feat/phase3-monitoring` |
 | ✅ | F-002 · XPC Helper — Privileged Ops | `feat/f002-xpc-helper` — 11 tests pass |
@@ -3407,7 +3417,7 @@ struct DriveSpeedResult {
 
 ## F-044 — Shared SMS Console (NFeat-122)
 
-**Status:** 🔧 Desktop console in v2.5 betas; Android sync source and iOS viewer in `release/v2.6` (unreleased). Not run against live Firebase or a real phone · **Effort:** TBD · **Depends on:** Firebase integration, Halo Mobile app · **Ref:** *SMSArchiver* project
+**Status:** 🔧 Desktop console in v2.5.0; Android sync source and iOS viewer in `release/v2.6` (released in v2.6.0-beta.1). Not run against live Firebase or a real phone · **Effort:** TBD · **Depends on:** Firebase integration, Halo Mobile app · **Ref:** *SMSArchiver* project
 
 ### Intent
 A desktop console that displays SMS messages synced from the user's phone.
@@ -3431,7 +3441,7 @@ reads from that same database and presents a searchable/threaded SMS view.
 
 ## F-045 — Cross-Device Clipboard Sync (NFeat-123)
 
-**Status:** 🔧 Desktop in v2.5 betas; Android and iOS clients in `release/v2.6` (unreleased). Not run against live Firebase or a real phone · **Effort:** TBD · **Depends on:** Firebase integration, Clipboard module
+**Status:** 🔧 Desktop in v2.5.0; Android and iOS clients in `release/v2.6` (released in v2.6.0-beta.1). Not run against live Firebase or a real phone · **Effort:** TBD · **Depends on:** Firebase integration, Clipboard module
 
 ### Intent
 Extend the existing Clipboard module into a **common clipboard interface synced
@@ -3475,7 +3485,7 @@ get answers from within the app.
 
 ## F-047 — On-Device AI & Custom RAG (NFeat-125)
 
-**Status:** 🔧 Phase 3 (local retrieval) in v2.5 betas; local generation (MLX) not started · **Effort:** TBD · **Depends on:** none
+**Status:** 🔧 Phase 3 (local retrieval) in v2.5.0; local generation (MLX) not started · **Effort:** TBD · **Depends on:** none
 
 ### Intent
 An **on-device AI** assistant for quick, local tasks — writing scripts, regex,
@@ -3499,7 +3509,7 @@ any format**. The user can **choose the model and control GPU usage**.
 
 ## F-048 — Personal Expenditure Tracker (NFeat-126)
 
-**Status:** 🔧 Desktop v1 in v2.5 betas; phone half is F-056. Never run over real synced SMS · **Effort:** TBD · **Depends on:** F-044 (SMS data via Firebase) · **Ref:** *Hamza* project
+**Status:** 🔧 Desktop v1 in v2.5.0; phone half is F-056. Never run over real synced SMS · **Effort:** TBD · **Depends on:** F-044 (SMS data via Firebase) · **Ref:** *Hamza* project
 
 ### Intent
 An **approximate expenditure tracker** built on the SMS data from F-044 (bank/
@@ -3520,7 +3530,7 @@ produce a spending overview. Take inspiration from the *Hamza* project.
 
 ## F-049 — Halo Mobile App (product line)
 
-**Status:** 🔧 Android and iOS apps, including the cloud features, merged into `release/v2.6` (#78, #77); unreleased and not run on a real phone · **Effort:** TBD · **Depends on:** F-044, F-045, F-050
+**Status:** 🔧 Android and iOS apps, including the cloud features, merged into `release/v2.6` (#78, #77), in v2.6.0-beta.1 and not run on a real phone · **Effort:** TBD · **Depends on:** F-044, F-045, F-050
 
 > **Where this stands (2026-12-25).** Both apps have QR/code pairing, shared clipboard, Messages and Check database alongside HaloShare; Android is also the SMS sync source and has Spend, Similar Photos and Tools. iOS cannot read SMS, so its Messages tab is a viewer, and it has no background clipboard. Verified by tests, emulator/Simulator and a local stand-in backend only. Numbered requirements, decisions and verification records: [`specs/F-049-F-050-mobile-requirements.md`](specs/F-049-F-050-mobile-requirements.md).
 
@@ -3711,7 +3721,7 @@ The spec's own ship gate (AC-1: Mac ↔ real phone against the production relay)
 
 ## F-053 — Lucky Draw Avatars (NFeat-130)
 
-**Status:** 🔧 Core in v2.5 betas (#54); completion C-1…C-4 merged into `release/v2.6` (#57), unreleased — hero flight not seen on screen; **animated emoji and caricatures wait for the commissioned art** · **Effort:** ~8–10 d incl. 1.5 d spikes · **Depends on:** F-051
+**Status:** 🔧 Core in v2.5.0 (#54); completion C-1…C-4 merged into `release/v2.6` (#57), in v2.6.0-beta.1 — hero flight not seen on screen; **animated emoji and caricatures wait for the commissioned art** · **Effort:** ~8–10 d incl. 1.5 d spikes · **Depends on:** F-051
 **Full spec:** [`docs/specs/F-053-lucky-draw-avatars.md`](specs/F-053-lucky-draw-avatars.md)
 
 ### Intent
@@ -3739,7 +3749,7 @@ Default display mode · pack themes · hub shows last winner (see spec §12). *R
 
 ## F-054 — Build Artifact Cleaner (NFeat-131)
 
-**Status:** 🔧 Merged into `release/v2.6` (#59, #66), unreleased — **pane never viewed on screen; sandbox spikes analysis-only; permanent removal hidden in sandboxed builds** · **Effort:** ~7–9 d incl. 1 d spikes · **Depends on:** BUG-001
+**Status:** 🔧 Merged into `release/v2.6` (#59, #66), in v2.6.0-beta.1 — **pane never viewed on screen; sandbox spikes analysis-only; permanent removal hidden in sandboxed builds** · **Effort:** ~7–9 d incl. 1 d spikes · **Depends on:** BUG-001
 **Full spec:** [`docs/specs/F-054-build-artifact-cleaner.md`](specs/F-054-build-artifact-cleaner.md)
 
 ### Intent
@@ -3764,7 +3774,7 @@ A **Build Artifacts** pane in the Cleanup sidebar that finds regenerable build o
 
 ## BUG-001 — Cleanup: no rescan, and stale cross-category items
 
-**Status:** 🔧 Fix in v2.5 betas (#53); v2.6 hardening H-02/03/05 merged into `release/v2.6` (#60, #68) — **not clicked through in the running app (T-1 ◆)** · **Effort:** ~2.5–3 d · **Blocks:** F-054
+**Status:** 🔧 Fix in v2.5.0 (#53); v2.6 hardening H-02/03/05 merged into `release/v2.6` (#60, #68) — **not clicked through in the running app (T-1 ◆)** · **Effort:** ~2.5–3 d · **Blocks:** F-054
 **Full spec:** [`docs/specs/BUG-001-cleanup-stale-state.md`](specs/BUG-001-cleanup-stale-state.md)
 
 ### Report
@@ -3783,7 +3793,7 @@ No mobile row required (governance rule applies to `F-xxx` features).
 
 ## F-055 — Android Background Receiving & Sharing
 
-**Status:** 🔧 Merged into `release/v2.6` (via #78), unreleased — emulator checks were on pre-review code (JVM since); **real multicast and Doze/OEM NOT verified (V-6)** · **Effort:** ~8 d · **Depends on:** F-050, F-049
+**Status:** 🔧 Merged into `release/v2.6` (via #78), in v2.6.0-beta.1 — emulator checks were on pre-review code (JVM since); **real multicast and Doze/OEM NOT verified (V-6)** · **Effort:** ~8 d · **Depends on:** F-050, F-049
 **Full spec:** [`docs/specs/F-055-android-background-and-sharing.md`](specs/F-055-android-background-and-sharing.md)
 Opt-in foreground service (`dataSync`, default off, one-tap stop) hosting the HaloShare receiver and clipboard stream; Sharesheet target that only stages items; multicast announce/listen. Closes MR-OS-1/MR-OS-2/MR-DI-4 in code. **Mobile parity:** Android-only; iOS ❌ deferred (cannot background) — [`HALO_MOBILE_ROADMAP.md`](HALO_MOBILE_ROADMAP.md) §3.
 
@@ -3791,7 +3801,7 @@ Opt-in foreground service (`dataSync`, default off, one-tap stop) hosting the Ha
 
 ## F-056 — Expenditure on the Phone (F-048 mobile half)
 
-**Status:** 🔧 Merged into `release/v2.6` (via #78; parser fixes #65), unreleased — JVM-tested; **real Keystore sealing, the "Spend" screen on a phone and device performance NOT verified (V-7)** · **Effort:** ~7 d · **Depends on:** F-048, F-049
+**Status:** 🔧 Merged into `release/v2.6` (via #78; parser fixes #65), in v2.6.0-beta.1 — JVM-tested; **real Keystore sealing, the "Spend" screen on a phone and device performance NOT verified (V-7)** · **Effort:** ~7 d · **Depends on:** F-048, F-049
 **Full spec:** [`docs/specs/F-056-expenditure-on-android.md`](specs/F-056-expenditure-on-android.md)
 Kotlin port of the classifier/parser driven by the same pattern pack as the desktop, one shared fixture file passing on Swift and Kotlin, a sealed local ledger, no cloud upload. **Mobile parity:** this *is* the mobile half; iOS via cloud later (`V2.7-11`).
 
@@ -3799,7 +3809,7 @@ Kotlin port of the classifier/parser driven by the same pattern pack as the desk
 
 ## F-057 — Cloud Setup Assistant
 
-**Status:** 🔧 Merged into `release/v2.6` (desktop and Android via #78, iOS via #77), unreleased — stubs/stand-in only; **NOT verified against real Firebase (V-2)** · **Effort:** ~4 d · **Depends on:** F-044, F-045
+**Status:** 🔧 Merged into `release/v2.6` (desktop and Android via #78, iOS via #77), in v2.6.0-beta.1 — stubs/stand-in only; **NOT verified against real Firebase (V-2)** · **Effort:** ~4 d · **Depends on:** F-044, F-045
 **Full spec:** [`docs/specs/F-057-cloud-setup-assistant.md`](specs/F-057-cloud-setup-assistant.md)
 "Check my database" (per-path write/read/delete probe incl. the `clipboard/` rules defect), 60-second auto-hiding pairing code, Mac Devices last-seen + retire. Carries D-01 (built in v2.5). **Mobile parity:** phone-side check is part of the feature; iOS with the iOS client.
 
@@ -3807,6 +3817,6 @@ Kotlin port of the classifier/parser driven by the same pattern pack as the desk
 
 ## F-058 — Release Engineering
 
-**Status:** 🔧 Merged into `release/v2.6` (#56), unreleased — **CI first passed 2026-12-25** · **Effort:** ~4 d · **Depends on:** none
+**Status:** 🔧 Merged into `release/v2.6` (#56), in v2.6.0-beta.1 — **CI first passed 2026-12-25** · **Effort:** ~4 d · **Depends on:** none
 **Full spec:** [`docs/specs/F-058-release-engineering.md`](specs/F-058-release-engineering.md)
 CI on `release/**`, `scripts/build-dmg.sh`, `scripts/bump-version.sh`, `android/scripts/sign-release.sh`, `scripts/check-rules-sync.sh` (H-18), release checklist and notes template. **Mobile parity:** n/a (repo-level).

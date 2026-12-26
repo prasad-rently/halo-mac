@@ -78,7 +78,7 @@ For the iOS & Android platform feature mapping see `docs/MOBILE_PLATFORM_FEATURE
 
 ## Future / Remaining Items
 
-Open work is tracked in one place: [`FEATURE_ROADMAP.md` → Pending](FEATURE_ROADMAP.md#pending-2026-12-25). Items 1–3 below are **skipped by user decision** (see the table above) and are kept for reference only.
+Open work is tracked in one place: [`FEATURE_ROADMAP.md` → Pending](FEATURE_ROADMAP.md#pending-2026-12-27). Items 1–3 below are **skipped by user decision** (see the table above) and are kept for reference only.
 
 ### 1. StoreKit 2 ProManager
 
@@ -152,9 +152,9 @@ Before any release:
 
 ---
 
-### 6. v2.6 — "stabilise, finish, clean up" (updated 2026-12-25)
+### 6. v2.6 — "stabilise, finish, clean up" (updated 2026-12-27)
 
-Merged into `release/v2.6`; **not released** (PR #83 open) and no owner device test has a recorded result, so nothing here is ✅. Plan and record: [`V2_6_PLAN.md`](V2_6_PLAN.md).
+Published as the pre-release **2.6.0-beta.1**; the stable release is **2.5.0**. No owner device test has a recorded result, so nothing here is ✅. Plan and record: [`V2_6_PLAN.md`](V2_6_PLAN.md).
 
 - 🔧 **Hardening H-01…H-21** — merged; H-11 partial, H-17 open
 - 🔧 **F-054** Build Artifact Cleaner — merged, pane never viewed on screen
@@ -257,7 +257,7 @@ User-requested features, briefed and awaiting detailed discussion before impleme
 | F-049 | 122/123/127 | Halo Mobile App — device-side of SMS sync, clipboard sync, HaloShare | Mobile | F-044, F-045, F-050 | — |
 | F-050 | 127 | HaloShare Mobile ↔ Desktop / Mobile ↔ Mobile (extend LocalSend v2.1) | Desktop + Mobile | HaloShare | LocalSend |
 
-> **Status (2026-12-25):** all built at least in part — F-046 ✅ done; F-044/045/048 desktop in the v2.5 betas; F-047 retrieval only; F-049/F-050 in `release/v2.6`/v2.4. None of the cloud features has been run against a live Firebase project. See the pipeline table in `FEATURE_ROADMAP.md`.
+> **Status (2026-12-27):** all built at least in part — F-046 ✅ done; F-044/045/048 desktop in v2.5.0; F-047 retrieval only; F-049/F-050 in v2.6.0-beta.1/v2.4. None of the cloud features has been run against a live Firebase project. See the pipeline table in `FEATURE_ROADMAP.md`.
 
 ---
 
@@ -310,7 +310,7 @@ Brainstormed during v2.0 planning. Full cards with rationale, data sources, and 
 
 ---
 
-### Requested 2026-10-27 — BUG-001 and F-053 (emoji/photo/monogram) in the v2.5 betas; F-054 and the F-053 completion merged into `release/v2.6`, unreleased (see §6 above)
+### Requested 2026-10-27 — BUG-001 and F-053 (emoji/photo/monogram) in v2.5.0; F-054 and the F-053 completion in v2.6.0-beta.1 (see §6 above)
 
 | ID | Item | Summary |
 |----|------|---------|
