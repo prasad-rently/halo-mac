@@ -16,6 +16,7 @@ enum ActionCategory: String, Codable, CaseIterable, Identifiable {
     case display   = "Display"
     case audio     = "Audio"
     case custom    = "Custom"
+    case everyday  = "Everyday"
 
     var id: String { rawValue }
 
@@ -34,6 +35,7 @@ enum ActionCategory: String, Codable, CaseIterable, Identifiable {
         case .display:   return "display"
         case .audio:     return "speaker.wave.3.fill"
         case .custom:    return "terminal.fill"
+        case .everyday:  return "bolt.circle.fill"
         }
     }
 
@@ -52,6 +54,7 @@ enum ActionCategory: String, Codable, CaseIterable, Identifiable {
         case .display:   return Color(hex: "#8b5cf6")
         case .audio:     return Color(hex: "#14b8a6")
         case .custom:    return Color(hex: "#f5a623")
+        case .everyday:  return Color(hex: "#4f7cff")
         }
     }
 }
@@ -75,6 +78,8 @@ enum ActionCommand: Codable, Equatable {
     case builtIn(BuiltInAction)
     /// Single command or multi-line shell script. Treated as /bin/zsh -c input.
     case shell(String)
+    /// Swift implementation provided by an `ActionFeature`, looked up by id.
+    case native(String)
 
     private enum CodingKeys: String, CodingKey { case type, value }
 
@@ -84,6 +89,7 @@ enum ActionCommand: Codable, Equatable {
         let v = try c.decode(String.self, forKey: .value)
         switch t {
         case "builtIn": self = .builtIn(BuiltInAction(rawValue: v) ?? .runSmartScan)
+        case "native":  self = .native(v)
         default:        self = .shell(v)
         }
     }
@@ -93,6 +99,7 @@ enum ActionCommand: Codable, Equatable {
         switch self {
         case .builtIn(let a): try c.encode("builtIn", forKey: .type); try c.encode(a.rawValue, forKey: .value)
         case .shell(let s):   try c.encode("shell",   forKey: .type); try c.encode(s, forKey: .value)
+        case .native(let id): try c.encode("native",  forKey: .type); try c.encode(id, forKey: .value)
         }
     }
 }
