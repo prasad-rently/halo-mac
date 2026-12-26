@@ -22,7 +22,7 @@
 | **2.4.x** | Released; last is **2.4.2** | F-001 – F-043 and F-046 (skipped items excepted), F-050 desktop/mobile base, F-051 Lucky Draw, F-052 Lethe, clipboard persistence and Port Manager TCP fixes | Closed. No further 2.4 releases planned |
 | **2.5.0** | **Current stable** | Cloud line on desktop (F-044, F-045, F-048), F-047 retrieval only, F-053 core, BUG-001 fix, widget fix | No live Firebase or real-phone check has been recorded |
 | **2.6.0-beta.1** | Pre-release from `release/v2.6` | Hardening H-01…H-21, F-053 completion, F-054, F-055, F-056, F-057, F-058, Android and iOS apps | Click-through, real phone, real Firebase, sandboxed build (T-1…T-9, V-1…V-10); APK signing; notarisation; H-11 partial, H-17 open |
-| **2.7** | Backlog, not started | See [v2.7 backlog](#v27-backlog--blocked-or-too-large-for-v26) | Mostly blocked on devices, accounts, certificates or art |
+| **2.7** | Started on `release/v2.7` | [Everyday actions](#v27-scope--everyday-actions-started-2026-12-27) F-059 – F-072 built, in review; [older backlog](#v27-backlog--blocked-or-too-large-for-v26) | Click-through of each action; F-062 and F-073 – F-076 not started; backlog mostly blocked |
 | **Unscheduled** | Built on a branch, never merged | External drive indexer (`feat/f051-external-drive-indexer`, 10 commits); per-display brightness and Night Shift (`feat/phase2-display-brightness`, 1 commit) | Owner decides whether to rebase and ship, or drop |
 
 `main` carries 2.5.0. The only branches kept are `main`, `release/v2.5`, `release/v2.6` and the two unmerged feature branches above.
@@ -224,6 +224,33 @@ Theme: make v2.5 trustworthy and complete, ship the one fully specified new desk
 **Verification debt (needs a real device/account/screen — never marked ✅ from an emulator or JVM run):** V-1 real SMS → Mac · V-2 live Firebase ciphertext + rules, F-057's check, H-21 rename · V-3 background clipboard on the owner's phone, H-15 a11y config · V-4 camera QR · V-5 delete-mirroring · V-6 foreground service under Doze/OEM, real multicast · V-7 expenditure on real bank SMS, real Keystore ledger · V-8 avatars at real roster sizes / hero flight on screen · V-9 sandboxed release build (F-053/F-054 paths) · V-10 official LocalSend. Cases: `MANUAL_TEST_PLAN.md` §20.6–§20.7.
 
 **Open review findings carried (2026-12-25):** H-11 on-screen fps and Instruments · H-17 sidebar canary · F-053 hub shows the last winner (`history.first`) and the C-3 readout sits in the roster panel, not Settings · F-054 auto-rescan TCC prompts and `*`-ignoring enclosing repo (not re-checked) · F-055 notification-denied behaviour (not re-checked). Closed since 2026-11-01: parser false positives (#65), H-05 gaps (#68), H-13 `CloudStore` load distinction, BUG-001 OQ-4, F-054 "Active" items no longer permanent-eligible. Details: `V2_6_PLAN.md` §6; open work: [Pending](#pending-2026-12-27).
+
+## v2.7 scope — everyday actions (started 2026-12-27)
+
+New entries in the Actions module, category **Everyday**. Each is a Swift `ActionFeature` in its own file under `Halo/Core/Actions/Features/`. Nothing here is ✅ until it has been clicked through in the running app.
+
+| ID | Action | Group | Status |
+|---|---|---|---|
+| F-059 | Show Wi-Fi Password works again | First batch | 🔧 Built, in review (#93) |
+| F-060 | Share Wi-Fi as QR code | First batch | 🔧 Built, in review (#94) |
+| F-061 | Join Wi-Fi from QR code (camera, screen, image) | First batch | 🔧 Built, in review (#95) |
+| F-062 | Send Wi-Fi to another Mac (HaloShare + Join button) | Later | 🗓 Planned |
+| F-063 | Close duplicate Chrome/Safari tabs | First batch | 🔧 Built, in review (#96) |
+| F-064 | Open Jira ticket / my tickets | First batch | 🔧 Built, in review (#97) |
+| F-065 | Copy text from screen | First batch | 🔧 Built, in review (#98) |
+| F-066 | Scan QR code on screen | Daily utilities | 🔧 Built, in review (#99) |
+| F-067 | Clean tracking from a copied link | Daily utilities | 🔧 Built, in review (#100) |
+| F-068 | Keep the Mac awake | Daily utilities | 🔧 Built, in review (#101) |
+| F-069 | Switch audio output | Daily utilities | 🔧 Built, in review (#102) |
+| F-070 | Reset Wi-Fi connection | Daily utilities | 🔧 Built, in review (#103) |
+| F-071 | Merge and compress PDFs | Daily utilities | 🔧 Built, in review (#104) |
+| F-072 | Start work / end work app sets | Daily utilities | 🔧 Built, in review (#105) |
+| F-073 | AirDrop a link, file or clipboard text | Later | 🗓 Planned |
+| F-074 | Save and restore browser tab sets | Later | 🗓 Planned |
+| F-075 | Jira: branch name from ticket, create/close (API token) | Later | 🗓 Planned |
+| F-076 | Join next meeting from Calendar | Later | 🗓 Planned |
+
+---
 
 ## v2.7 backlog — blocked or too large for v2.6
 

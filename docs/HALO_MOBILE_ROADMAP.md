@@ -115,6 +115,13 @@ feasibility study (§6). iOS / Android assessed separately.
 | **Alert history** | ✅ | ✅ | Local notifications + log | P2 | Assessed |
 | **Report export (PDF)** | ✅ | ✅ | PDFKit / PdfDocument | P2 | Assessed |
 | **Scheduled Reports / Weekly Digest (F-029)** | ✅ | ✅ | Local notifications + BGTaskScheduler/WorkManager + share sheet, all direct equivalents of already-assessed rows above | P2 | Assessed ✓ (§9) |
+| Actions — **Wi-Fi QR share / join (F-059–F-062)** | 🟡 | ✅ | iOS: show a QR; joining uses `NEHotspotConfiguration` (needs an entitlement) and saved passwords are unreadable. Android: `WifiNetworkSuggestion` / system QR; saved passwords unreadable | P2 | Assessed |
+| Actions — **duplicate tabs, tab sets (F-063, F-074)** | ❌ | ❌ | No API to read another browser's tabs | — | Won't do |
+| Actions — **Jira, meeting join (F-064, F-075, F-076)** | ✅ | ✅ | Plain links, calendar read with permission | P3 | Assessed |
+| Actions — **screen text / QR (F-065, F-066)** | 🟡 | 🟡 | On-device OCR from a photo or shared screenshot; no live screen reading on iOS | P2 | Assessed |
+| Actions — **clean link, PDF tools (F-067, F-071)** | ✅ | ✅ | Pure data work; fits a share extension | P2 | Assessed |
+| Actions — **keep awake, audio output, Wi-Fi reset, work apps (F-068–F-070, F-072)** | ❌ | ❌ | System controls an app is not allowed to drive; Halo can at most open the settings screen | — | Won't do |
+| Actions — **AirDrop (F-073)** | ✅ | 🟡 | The system share sheet already does this | P3 | Assessed |
 | **Siri Shortcuts / App Intents** | ✅ | 🟡 | iOS App Intents (rich); Android App Actions (lighter) | P2 | Assessed |
 | **HaloShare (P2P)** | ✅ | ✅ | LocalSend v2 native peer — **built** on both (`ios/HaloShareKit`, `android/haloshare`); iOS discovery is HTTP-scan + manual (no multicast without Apple's restricted entitlement) | P0 | **In progress (F-050)** — iOS Share Extension and Android Sharesheet target added in v2.6; simulator/emulator-verified only |
 | **Code Beautifier** | ✅ | ✅ | Pure text/render + PNG export; fully portable | P1 | **Android built** (Tools → Code Image), merged into `release/v2.6`, in v2.6.0-beta.1, not run on a real phone; iOS not built |
