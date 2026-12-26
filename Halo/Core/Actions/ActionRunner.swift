@@ -49,11 +49,25 @@ final class ActionRunner: ObservableObject {
             switch action.command {
             case .builtIn(let b): await runBuiltIn(b, execId: execId, appState: appState)
             case .shell(let cmd): await runShell(cmd, requiresPrivilege: action.requiresPrivilege, execId: execId)
+            case .native(let id): await runNative(id, execId: execId, appState: appState)
             }
         }
     }
 
     func clearHistory() { executions.removeAll() }
+
+    // MARK: - Native features (v2.7)
+
+    private func runNative(_ id: String, execId: UUID, appState: AppState) async {
+        guard let feature = ActionRegistry.feature(for: id) else {
+            finish(execId, success: false, finalLine: "This version of Halo does not have that action.")
+            return
+        }
+        await feature.run(id, ActionContext(
+            appState: appState,
+            log: { [weak self] in self?.appendLine($0, to: execId) },
+            finish: { [weak self] ok, line in self?.finish(execId, success: ok, finalLine: line) }))
+    }
 
     // MARK: - Built-in dispatch
 

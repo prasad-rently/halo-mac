@@ -34,7 +34,7 @@
     <string>NSApplication</string>
     <!-- Apple Events / Automation — required for NSAppleScript to control other apps -->
     <key>NSAppleEventsUsageDescription</key>
-    <string>Halo uses Finder to safely empty your Trash and perform system maintenance tasks.</string>
+    <string>Halo controls Finder to empty the Trash, and your browser when you ask it to tidy tabs.</string>
     <!-- Voice search in Quick Actions -->
     <key>NSMicrophoneUsageDescription</key>
     <string>Halo uses the microphone for optional voice-to-text search in the Quick Actions panel.</string>
@@ -85,6 +85,13 @@
             </array>
         </dict>
     </array>
+    <!-- v2.7 everyday actions -->
+    <key>NSCameraUsageDescription</key>
+    <string>Halo uses the camera only while you scan a QR code.</string>
+    <key>NSLocationUsageDescription</key>
+    <string>macOS requires location access to read the name of the Wi-Fi network you are on.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>macOS requires location access to read the name of the Wi-Fi network you are on.</string>
     <!-- HaloShare: local network file transfer -->
     <key>NSLocalNetworkUsageDescription</key>
     <string>Halo uses the local network to discover and transfer files with nearby devices running Halo or LocalSend.</string>
