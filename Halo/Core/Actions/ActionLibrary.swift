@@ -20,7 +20,7 @@ final class ActionLibrary: ObservableObject {
     // MARK: - Load / Save
 
     func reload() {
-        var all = ActionLibrary.predefined
+        var all = ActionLibrary.predefined + ActionRegistry.actions
 
         // Merge saved usage counts into predefined entries
         if let usageData = UserDefaults.standard.data(forKey: usageKey),
@@ -598,28 +598,6 @@ final class ActionLibrary: ObservableObject {
                 else
                     echo -n "$IP" | pbcopy
                     echo "✓ Public IP: $IP (copied to clipboard)"
-                fi
-                """),
-            requiresPrivilege: false, isBuiltIn: true),
-
-        ActionItem(
-            name: "Show Wi-Fi Password",
-            subtitle: "Retrieve the password for the currently connected Wi-Fi network",
-            icon: "wifi.circle.fill", iconColorHex: "#00d4e8", category: .network,
-            keywords: ["wifi password", "wi-fi password", "wifi key", "network password",
-                       "show password", "wifi secret", "share wifi"],
-            command: .shell("""
-                SSID=$(networksetup -getairportnetwork en0 2>/dev/null | sed 's/Current Wi-Fi Network: //')
-                if [ -z "$SSID" ] || echo "$SSID" | grep -q "not associated"; then
-                    echo "⚠ Not connected to Wi-Fi."; exit 0
-                fi
-                echo "Network: $SSID"
-                PW=$(security find-generic-password -ga "$SSID" -D "AirPort network password" 2>&1 | grep "password:" | sed 's/password: "//' | sed 's/"$//')
-                if [ -z "$PW" ]; then
-                    echo "⚠ Could not retrieve password (Keychain access may be required)."
-                else
-                    printf %s "$PW" | osascript -l JavaScript -e 'ObjC.import("AppKit"); var d = $.NSFileHandle.fileHandleWithStandardInput.readDataToEndOfFile; var t = $.NSString.alloc.initWithDataEncoding(d, $.NSUTF8StringEncoding); var p = $.NSPasteboard.generalPasteboard; p.clearContents; p.setStringForType(t, "public.utf8-plain-text"); p.setDataForType($.NSData.data, "org.nspasteboard.ConcealedType"); ""'
-                    echo "✓ Password copied to clipboard."
                 fi
                 """),
             requiresPrivilege: false, isBuiltIn: true),
