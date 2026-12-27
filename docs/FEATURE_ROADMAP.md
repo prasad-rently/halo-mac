@@ -248,6 +248,14 @@ Each item names its blocker and what unblocks it (`V2.7-xx` IDs are reserved her
 
 ---
 
+## v2.8 — Halo Finder (specced, not started)
+
+| ID | Feature | v2.8 scope | Status |
+|---|---|---|---|
+| F-077 | Smart file manager and Spotlight-style Quick Search — [BRD](specs/F-077-halo-finder.md) | Whole-disk index, search, Quick Search panel, list/icon browser, safe file operations with undo, inspector, sharing. Cut line: search first, browser in 2.9 | 📝 BRD in review; open questions OQ-1 – OQ-9 |
+
+---
+
 ## Completed Features (historical record)
 
 | ID | Feature | PR / Commit |
