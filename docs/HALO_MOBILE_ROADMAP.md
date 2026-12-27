@@ -139,6 +139,7 @@ feasibility study (§6). iOS / Android assessed separately.
 | **Sent-message sync (F-044, opt-in)** | ❌ | ✅ | Android uploads sent SMS; the Mac console shows them. iOS has no SMS read API | P2 | **Android and desktop 🔧 built** (#70 via #78, #71), merged into `release/v2.6`, in v2.6.0-beta.1, not run on a real phone; no real sent row has been uploaded even on the emulator |
 | **Mobile Home dashboard & design system** | ✅ | ✅ | Desktop visual language; status, tiles and quick actions | P1 | **Built on both** (#77, #78), merged into `release/v2.6`, in v2.6.0-beta.1, not run on a real phone |
 | **Release engineering (F-058)** | n/a | n/a | Repo-level CI / DMG / APK-signing plumbing — not a desktop capability with a phone equivalent | — | n/a (🔧 merged #56; recorded so the governance rule is visibly satisfied) |
+| **Halo Finder — file manager and Quick Search (F-077)** | 🟡 | 🟡 | iOS: only Halo's own files and user-picked folders. Android: "All files access" (permitted for file managers, Play review); no other apps' private data | P2 | Assessed ✓ (§9) |
 
 ---
 
@@ -237,6 +238,7 @@ Copy this block into a study when assessing a feature for mobile.
 
 | Date | Change |
 |------|--------|
+| 2026-12-27 | **F-077 Halo Finder** BRD written (no code). Assessed 🟡/🟡 Adapt → P2; row added to §3, study in §9. |
 | 2026-12-25 | §3 reconciled with what is merged in `release/v2.6`: Android speed test, Code Beautifier, text transforms, Similar Photos, Spend, background/Sharesheet, Check database and sent-message sync; iOS cloud client (Messages viewer, Clipboard, Check database), Share Extension and Home. Rows added for sent-message sync and the mobile dashboard. Desktop clipboard persistence noted. Nothing here is verified on a physical phone. |
 | 2026-11-01 | **v2.6 docs merge.** Rows added to §3 for **F-055** (Android ✅ feasible, 🔧 built on unmerged PR #62 / iOS ❌ deferred), **F-056** (Android ✅ feasible, 🔧 built on unmerged PR #58 / iOS 🟡 via cloud in v2.7) and **F-057** (Android ✅ feasible, 🔧 built on unmerged PR #63 / iOS deferred with the iOS client); **F-058** recorded as n/a (repo-level). **F-054 ❌/❌ Won't do** re-confirmed — now built on desktop (PR #59), no mobile path. F-048's row updated (Android half = F-056). Short feasibility studies in §9. **Every Android status is "built on an unmerged PR" — none is verified on a physical phone** (V-1…V-7). |
 | 2026-10 | Requirements written (no code) for **F-053 Lucky Draw Avatars** and **F-054 Build Artifact Cleaner**; **BUG-001** (Cleanup stale state) analysed. F-053 assessed ✅/✅ Port → P2 (§9) — the one mobile action is to **freeze the `EntryAvatar` JSON contract** (`docs/specs/F-053-lucky-draw-avatars.md` §7) so the mobile Lucky Draw port reads the same roster files. F-054 assessed ❌/❌ Won't do (§9). Rows added to §3. |
@@ -531,3 +533,11 @@ promote to `Planned` (spec) when scheduled.
 - **OS blockers:** none. **Permissions required:** none. **Store-policy risk:** none (credentials go only to Google's sign-in host and the user's own database).
 - **Scope on mobile:** Android full. **Effort:** ~2 d of the ≈ 4 d (built on PR #63) · **Dependencies:** F-044/F-045.
 - **Verdict:** **Port** → P1. **Recommendation:** merge after the check is run once against the owner's real Firebase project (V-2).
+
+### Feasibility — Halo Finder (from F-077)
+- **Desktop capability:** whole-disk file index, search, Quick Search panel, file manager.
+- **iOS mechanism:** `UIDocumentPickerViewController` folder grants with saved security-scoped bookmarks; own name index over granted folders; `QLPreviewController`; share sheet · verdict 🟡
+- **Android mechanism:** `MANAGE_EXTERNAL_STORAGE` with a Kotlin crawler and Room/SQLite index, or Storage Access Framework grants as the fallback; `FileProvider` for open/share · verdict 🟡
+- **OS blockers:** iOS has no whole-device access and no overlay over other apps. Android keeps other apps' private folders closed. **Permissions:** iOS per-folder grant; Android All files access. **Store-policy risk:** Play declaration and review for All files access.
+- **Scope on mobile:** search, browse, preview, rename/move/share inside granted space. No global hotkey panel; deletion needs a recoverable trash (platform support differs, decide before build). **Effort:** L per platform (not estimated) · **Dependencies:** F-077 desktop, F-049 shell, F-050 for send.
+- **Verdict:** **Adapt** → P2. **Recommendation:** wait for desktop v2.8; keep the query syntax and arrangement rules in shared fixtures so both platforms read the same spec.
