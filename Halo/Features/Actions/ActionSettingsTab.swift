@@ -99,6 +99,7 @@ struct ActionSettingsTab: View {
                     .foregroundColor(.secondary)
             }
             .padding(4)
+            .frame(maxWidth: .infinity, alignment: .leading)
         } label: {
             Text("Keyboard Shortcut")
                 .font(.caption)
@@ -123,6 +124,7 @@ struct ActionSettingsTab: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(4)
+            .frame(maxWidth: .infinity, alignment: .leading)
         } label: {
             Text("Voice Search")
                 .font(.caption)

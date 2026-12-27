@@ -270,6 +270,38 @@ struct OnboardingFeatureRow: View {
 
 // MARK: - Settings
 
+enum SettingsTab: String, CaseIterable, Identifiable {
+    case general, clipboard, alerts, menuBar, actions, focus, cleanup, about
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .general:   return "General"
+        case .clipboard: return "Clipboard"
+        case .alerts:    return "Alerts"
+        case .menuBar:   return "Menu Bar"
+        case .actions:   return "Quick Actions"
+        case .focus:     return "Focus"
+        case .cleanup:   return "Cleanup"
+        case .about:     return "About"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .general:   return "gearshape"
+        case .clipboard: return "doc.on.clipboard"
+        case .alerts:    return "bell.fill"
+        case .menuBar:   return "menubar.rectangle"
+        case .actions:   return "bolt.circle.fill"
+        case .focus:     return "moon.stars.fill"
+        case .cleanup:   return "shippingbox.fill"
+        case .about:     return "info.circle"
+        }
+    }
+}
+
 struct SettingsView: View {
     @EnvironmentObject var appState: AppState
     @AppStorage("launchAtLogin") private var launchAtLogin = false
@@ -309,294 +341,344 @@ struct SettingsView: View {
     @AppStorage("weeklyDigestWeekday")   private var weeklyDigestWeekday: Int = 2
     @AppStorage("weeklyDigestHour")      private var weeklyDigestHour: Int = 9
 
+    @State private var tab = SettingsTab.general
+
     var body: some View {
-        TabView {
-            // General
-            Form {
-                Section("Startup") {
-                    // F-009: real SMAppService toggle; fallback to AppStorage on older OS
-                    Toggle("Launch Halo at login", isOn: Binding(
-                        get: { LaunchAtLoginManager.isEnabled || launchAtLogin },
-                        set: { newValue in
-                            launchAtLogin = newValue
-                            LaunchAtLoginManager.setEnabled(newValue)
-                        }
-                    ))
-                    Toggle("Enable menu bar agent", isOn: $enableMenuBar)
-                }
-                // F-015: rich scan schedule UI
-                Section("Scheduled Scans") {
-                    Picker("Frequency", selection: $scanFrequency) {
-                        Text("Daily").tag("daily")
-                        Text("Weekly").tag("weekly")
-                        Text("Monthly").tag("monthly")
-                        Text("Off").tag("off")
+        HStack(spacing: 0) {
+            sidebar
+            Divider().background(Color.haloBorder)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(tab.title)
+                    .font(HaloFont.display(20, weight: .bold))
+                    .foregroundColor(.haloText)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 18)
+                    .padding(.bottom, 4)
+                content
+                    .formStyle(.grouped)
+                    .scrollContentBackground(.hidden)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            }
+        }
+        .frame(width: 780, height: 580)
+        .background(Color.haloBackground)
+        .tint(.haloAccent)
+        .preferredColorScheme(.dark)
+    }
+
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(SettingsTab.allCases) { item in
+                Button { tab = item } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: item.icon).frame(width: 18)
+                        Text(item.title).font(HaloFont.body(13, weight: tab == item ? .semibold : .regular))
+                        Spacer(minLength: 0)
                     }
-                    if scanFrequency != "off" {
-                        if scanFrequency == "weekly" || scanFrequency == "monthly" {
-                            Picker("Day", selection: $scanWeekday) {
-                                Text("Sunday").tag(1)
-                                Text("Monday").tag(2)
-                                Text("Tuesday").tag(3)
-                                Text("Wednesday").tag(4)
-                                Text("Thursday").tag(5)
-                                Text("Friday").tag(6)
-                                Text("Saturday").tag(7)
-                            }
-                        }
-                        Picker("Time", selection: $scanHour) {
-                            ForEach(0..<24, id: \.self) { h in
-                                Text(String(format: "%02d:00", h)).tag(h)
-                            }
-                        }
-                        if let next = ScanScheduler.shared.nextScanDate(
-                            frequency: scanFrequency,
-                            weekday: scanWeekday,
-                            hour: scanHour
-                        ) {
-                            let rel = RelativeDateTimeFormatter().localizedString(for: next, relativeTo: Date())
-                            Text("Next scan: \(rel)")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                    .foregroundColor(tab == item ? .haloText : .haloText2)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(tab == item ? Color.haloAccent.opacity(0.18) : Color.clear,
+                                in: RoundedRectangle(cornerRadius: 8))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings.tab.\(item.rawValue)")
+                .accessibilityAddTraits(tab == item ? .isSelected : [])
+            }
+            Spacer()
+        }
+        .padding(12)
+        .frame(width: 188)
+        .background(Color.haloSurface)
+    }
+
+    @ViewBuilder private var content: some View {
+        switch tab {
+        case .general:   generalTab
+        case .clipboard: clipboardTab
+        case .alerts:    alertsTab
+        case .menuBar:   menuBarTab
+        case .actions:   ActionSettingsTab()
+        case .focus:     FocusSessionSettingsTab()
+        case .cleanup:   CleanupSettingsTab()
+        case .about:     aboutTab
+        }
+    }
+
+    private var generalTab: some View {
+        Form {
+            Section("Startup") {
+                // F-009: real SMAppService toggle; fallback to AppStorage on older OS
+                Toggle("Launch Halo at login", isOn: Binding(
+                    get: { LaunchAtLoginManager.isEnabled || launchAtLogin },
+                    set: { newValue in
+                        launchAtLogin = newValue
+                        LaunchAtLoginManager.setEnabled(newValue)
+                    }
+                ))
+                Toggle("Enable menu bar agent", isOn: $enableMenuBar)
+            }
+            // F-015: rich scan schedule UI
+            Section("Scheduled Scans") {
+                Picker("Frequency", selection: $scanFrequency) {
+                    Text("Daily").tag("daily")
+                    Text("Weekly").tag("weekly")
+                    Text("Monthly").tag("monthly")
+                    Text("Off").tag("off")
+                }
+                if scanFrequency != "off" {
+                    if scanFrequency == "weekly" || scanFrequency == "monthly" {
+                        Picker("Day", selection: $scanWeekday) {
+                            Text("Sunday").tag(1)
+                            Text("Monday").tag(2)
+                            Text("Tuesday").tag(3)
+                            Text("Wednesday").tag(4)
+                            Text("Thursday").tag(5)
+                            Text("Friday").tag(6)
+                            Text("Saturday").tag(7)
                         }
                     }
-                }
-                // F-029: Weekly Digest — reuses the same day/hour picker pattern as
-                // "Scheduled Scans" above, backed by WeeklyDigestScheduler.
-                Section("Weekly Digest") {
-                    Toggle("Send Weekly Digest", isOn: $weeklyDigestEnabled)
-                        .accessibilityIdentifier("settings.weeklyDigest.toggle")
-                    if weeklyDigestEnabled {
-                        Picker("Frequency", selection: $weeklyDigestFrequency) {
-                            Text("Weekly").tag("weekly")
-                            Text("Daily").tag("daily")
+                    Picker("Time", selection: $scanHour) {
+                        ForEach(0..<24, id: \.self) { h in
+                            Text(String(format: "%02d:00", h)).tag(h)
                         }
-                        .accessibilityIdentifier("settings.weeklyDigest.frequency.picker")
-                        if weeklyDigestFrequency == "weekly" {
-                            Picker("Day", selection: $weeklyDigestWeekday) {
-                                Text("Sunday").tag(1)
-                                Text("Monday").tag(2)
-                                Text("Tuesday").tag(3)
-                                Text("Wednesday").tag(4)
-                                Text("Thursday").tag(5)
-                                Text("Friday").tag(6)
-                                Text("Saturday").tag(7)
-                            }
-                        }
-                        Picker("Time", selection: $weeklyDigestHour) {
-                            ForEach(0..<24, id: \.self) { h in
-                                Text(String(format: "%02d:00", h)).tag(h)
-                            }
-                        }
-                        .accessibilityIdentifier("settings.weeklyDigest.hour.picker")
-                        if let next = WeeklyDigestScheduler.shared.nextDigestDate(
-                            frequency: weeklyDigestFrequency,
-                            weekday: weeklyDigestWeekday,
-                            hour: weeklyDigestHour
-                        ) {
-                            let rel = RelativeDateTimeFormatter().localizedString(for: next, relativeTo: Date())
-                            Text("Next digest: \(rel)")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                        Text("Summarises the past 7 days: health score trend, disk space change, scans completed, and threats flagged. Tap “View Report” on the notification to export the full PDF.")
+                    }
+                    if let next = ScanScheduler.shared.nextScanDate(
+                        frequency: scanFrequency,
+                        weekday: scanWeekday,
+                        hour: scanHour
+                    ) {
+                        let rel = RelativeDateTimeFormatter().localizedString(for: next, relativeTo: Date())
+                        Text("Next scan: \(rel)")
                             .font(.caption)
                             .foregroundColor(.secondary)
-                        HStack {
-                            Button("Share Weekly Report Now…") {
-                                shareFailure = nil
-                                WeeklyDigestGenerator.shareReportPDF(appState: appState) { message in
-                                    shareFailure = message
-                                }
-                            }
-                            .accessibilityIdentifier("settings.weeklyDigest.shareNow.button")
-                            Spacer()
-                            Button("Send Test Digest Now") {
-                                WeeklyDigestScheduler.shared.sendNow()
-                            }
-                            .foregroundColor(.secondary)
-                            .accessibilityIdentifier("settings.weeklyDigest.sendTestNow.button")
-                        }
-                        .font(.caption)
-                        // Previously these failures were silent: the PDF was
-                        // generated and written, and then nothing appeared.
-                        if let failure = shareFailure {
-                            Text(failure)
-                                .font(.caption)
-                                .foregroundColor(.orange)
-                                .accessibilityIdentifier("settings.weeklyDigest.shareError")
-                        }
                     }
                 }
-                Section("Units") {
-                    Toggle("Show temperatures in Fahrenheit (°F)", isOn: $useFahrenheit)
-                }
-                Section("Privacy") {
-                    Toggle("Share anonymous analytics to improve Halo", isOn: $enableAnalytics)
-                    // F-021: off by default, same opt-in convention as enableAnalytics.
-                    // Only tracks foreground time while Halo itself is running — see
-                    // AppUsageTracker.swift for why that's a hard OS limitation, not a choice.
-                    Toggle("Track app usage & screen time insights", isOn: Binding(
-                        get: { enableAppUsageTracking },
-                        set: { newValue in
-                            enableAppUsageTracking = newValue
-                            AppUsageTracker.shared.setTrackingEnabled(newValue)
+            }
+            // F-029: Weekly Digest — reuses the same day/hour picker pattern as
+            // "Scheduled Scans" above, backed by WeeklyDigestScheduler.
+            Section("Weekly Digest") {
+                Toggle("Send Weekly Digest", isOn: $weeklyDigestEnabled)
+                    .accessibilityIdentifier("settings.weeklyDigest.toggle")
+                if weeklyDigestEnabled {
+                    Picker("Frequency", selection: $weeklyDigestFrequency) {
+                        Text("Weekly").tag("weekly")
+                        Text("Daily").tag("daily")
+                    }
+                    .accessibilityIdentifier("settings.weeklyDigest.frequency.picker")
+                    if weeklyDigestFrequency == "weekly" {
+                        Picker("Day", selection: $weeklyDigestWeekday) {
+                            Text("Sunday").tag(1)
+                            Text("Monday").tag(2)
+                            Text("Tuesday").tag(3)
+                            Text("Wednesday").tag(4)
+                            Text("Thursday").tag(5)
+                            Text("Friday").tag(6)
+                            Text("Saturday").tag(7)
                         }
-                    ))
-                    .accessibilityIdentifier("settings.appUsageTracking.toggle")
-                    Text("Only counts time Halo itself is running — not a full Screen Time replacement.")
+                    }
+                    Picker("Time", selection: $weeklyDigestHour) {
+                        ForEach(0..<24, id: \.self) { h in
+                            Text(String(format: "%02d:00", h)).tag(h)
+                        }
+                    }
+                    .accessibilityIdentifier("settings.weeklyDigest.hour.picker")
+                    if let next = WeeklyDigestScheduler.shared.nextDigestDate(
+                        frequency: weeklyDigestFrequency,
+                        weekday: weeklyDigestWeekday,
+                        hour: weeklyDigestHour
+                    ) {
+                        let rel = RelativeDateTimeFormatter().localizedString(for: next, relativeTo: Date())
+                        Text("Next digest: \(rel)")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    Text("Summarises the past 7 days: health score trend, disk space change, scans completed, and threats flagged. Tap “View Report” on the notification to export the full PDF.")
                         .font(.caption)
                         .foregroundColor(.secondary)
-                    if enableAppUsageTracking {
-                        Button("Clear Usage History", role: .destructive) {
-                            AppUsageTracker.shared.clearHistory()
-                        }
-                        .accessibilityIdentifier("settings.appUsageTracking.clearHistory.button")
-                    Toggle("Remember app memory history between launches", isOn: $memoryTrendPersistence)
-                    Text("Memory trends always work while Halo is open. This also keeps the per-app history on disk, which records which apps you run and when.")
-                        .font(HaloFont.body(11))
-                        .foregroundColor(.haloText3)
-                    Button("Clear Memory History Now", role: .destructive) {
-                        MemoryTrendTracker.shared.clearHistory()
-                    }
-                }
-            }
-            .tabItem { Label("General", systemImage: "gearshape") }
-
-            // Clipboard
-            Form {
-                Section("History") {
-                    Stepper("Keep \(clipboardLimit) items", value: $clipboardLimit, in: 50...500, step: 50)
-                    Text("Older unpinned items are removed as new ones are copied. Pinned items are always kept.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Button("Clear All History Now", role: .destructive) { confirmClearClipboard = true }
-                        .confirmationDialog("Clear all clipboard history?", isPresented: $confirmClearClipboard) {
-                            Button("Clear History", role: .destructive) { appState.clearAllClipboard() }
-                        } message: {
-                            Text("This removes every saved item, including pinned ones. It can't be undone.")
-                        }
-                }
-                Section("Quick Picker Shortcut") {
                     HStack {
-                        Text("Open clipboard picker")
+                        Button("Share Weekly Report Now…") {
+                            shareFailure = nil
+                            WeeklyDigestGenerator.shareReportPDF(appState: appState) { message in
+                                shareFailure = message
+                            }
+                        }
+                        .accessibilityIdentifier("settings.weeklyDigest.shareNow.button")
                         Spacer()
-                        ShortcutRecorderView(
-                            keyCode: appState.shortcutKeyCode,
-                            modifiers: appState.shortcutModifiers
-                        ) { newKeyCode, newModifiers in
-                            appState.updateShortcut(keyCode: newKeyCode, modifiers: newModifiers)
+                        Button("Send Test Digest Now") {
+                            WeeklyDigestScheduler.shared.sendNow()
                         }
+                        .foregroundColor(.secondary)
+                        .accessibilityIdentifier("settings.weeklyDigest.sendTestNow.button")
                     }
-                    Text("Works from any app when Accessibility is granted.")
-                        .font(.caption).foregroundColor(.secondary)
-                }
-                Section("Privacy") {
-                    Text("Clipboard items are stored only on this device and never synced to iCloud.")
-                        .font(.caption).foregroundColor(.secondary)
+                    .font(.caption)
+                    // Previously these failures were silent: the PDF was
+                    // generated and written, and then nothing appeared.
+                    if let failure = shareFailure {
+                        Text(failure)
+                            .font(.caption)
+                            .foregroundColor(.orange)
+                            .accessibilityIdentifier("settings.weeklyDigest.shareError")
+                    }
                 }
             }
-            .tabItem { Label("Clipboard", systemImage: "doc.on.clipboard") }
-
-            // Alerts (P3-08/12)
-            Form {
-                Section("CPU Alerts") {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("CPU sustained high: \(Int(alertCPUThreshold * 100))%")
-                        Slider(value: $alertCPUThreshold, in: 0.50...0.99, step: 0.05)
-                            .tint(.haloAccent)
-                        Text("Alert fires when CPU stays above this threshold for 10+ seconds.")
-                            .font(.caption).foregroundColor(.secondary)
-                    }
-                }
-                Section("Memory Alerts") {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("RAM pressure: \(Int(alertRAMThreshold * 100))%")
-                        Slider(value: $alertRAMThreshold, in: 0.50...0.99, step: 0.05)
-                            .tint(.haloPurple)
-                    }
-                }
-                Section("Disk Alerts") {
-                    Picker("Alert when free space is below", selection: $alertDiskFreeGB) {
-                        Text("1 GB").tag(1.0)
-                        Text("2 GB").tag(2.0)
-                        Text("5 GB").tag(5.0)
-                        Text("10 GB").tag(10.0)
-                    }
-                }
-                Section("Battery Alerts") {
-                    Stepper("Low battery warning: \(alertBatteryLow)%",
-                            value: $alertBatteryLow, in: 10...40, step: 5)
-                    Stepper("Critical battery alert: \(alertBatteryCritical)%",
-                            value: $alertBatteryCritical, in: 5...20, step: 5)
-                    Text("You'll also get a notification when charging is complete.")
-                        .font(.caption).foregroundColor(.secondary)
-                }
+            Section("Units") {
+                Toggle("Show temperatures in Fahrenheit (°F)", isOn: $useFahrenheit)
             }
-            .tabItem { Label("Alerts", systemImage: "bell.fill") }
-
-            // Menu Bar (P3-09)
-            Form {
-                Section("Visible Modules") {
-                    Toggle("CPU usage", isOn: $showCPU)
-                    Toggle("RAM pressure", isOn: $showRAM)
-                    Toggle("Network ↑↓", isOn: $showNet)
-                    Toggle("Battery %", isOn: $showBattery)
-                    Toggle("Disk I/O", isOn: $showDisk)
-                }
-                Section("Display") {
-                    // F-008: icon style picker
-                    Picker("Status Item Style", selection: $displayStyle) {
-                        ForEach(MenuBarDisplayStyle.selectable) { style in
-                            Text(style.label).tag(style.rawValue)
-                        }
+            Section("Privacy") {
+                Toggle("Share anonymous analytics to improve Halo", isOn: $enableAnalytics)
+                // F-021: off by default, same opt-in convention as enableAnalytics.
+                // Only tracks foreground time while Halo itself is running — see
+                // AppUsageTracker.swift for why that's a hard OS limitation, not a choice.
+                Toggle("Track app usage & screen time insights", isOn: Binding(
+                    get: { enableAppUsageTracking },
+                    set: { newValue in
+                        enableAppUsageTracking = newValue
+                        AppUsageTracker.shared.setTrackingEnabled(newValue)
                     }
-                    .pickerStyle(.segmented)
-                }
-            }
-            .tabItem { Label("Menu Bar", systemImage: "menubar.rectangle") }
-
-            // Quick Actions
-            ActionSettingsTab()
-                .tabItem { Label("Quick Actions", systemImage: "bolt.circle.fill") }
-
-            // Focus (F-028)
-            FocusSessionSettingsTab()
-                .tabItem { Label("Focus", systemImage: "moon.stars.fill") }
-
-            // Cleanup (F-054 follow-up)
-            CleanupSettingsTab()
-                .tabItem { Label("Cleanup", systemImage: "shippingbox.fill") }
-
-            // About
-            VStack(spacing: 16) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: 48))
-                    .foregroundColor(.haloAccent)
-                Text("Halo").font(HaloFont.display(24, weight: .heavy))
-                // Read from the bundle, never a literal: this said "Version 2.2"
-                // while the app shipped as 2.3, and showed a git SHA in the
-                // "Build" slot where CFBundleVersion belongs.
-                Text("Version \(Build.version) (Build \(Build.buildNumber))")
+                ))
+                .accessibilityIdentifier("settings.appUsageTracking.toggle")
+                Text("Only counts time Halo itself is running — not a full Screen Time replacement.")
+                    .font(.caption)
                     .foregroundColor(.secondary)
-                // Dev-only, and gated on the bundle id rather than #if DEBUG —
-                // shipped releases are cut from the Debug configuration, so this
-                // line rendered on every release build too. See Build.isDevBuild.
-                if Build.isDevBuild {
-                    Text("dev · \(Build.token) · \(Build.commit)")
-                        .font(.caption2).foregroundColor(.secondary)
+                if enableAppUsageTracking {
+                    Button("Clear Usage History", role: .destructive) {
+                        AppUsageTracker.shared.clearHistory()
+                    }
+                    .accessibilityIdentifier("settings.appUsageTracking.clearHistory.button")
                 }
-                Divider()
-                Link("Check for Updates", destination: URL(string: "https://github.com/prasad-rently/halo-mac/releases")!)
-                Link("Send Feedback", destination: URL(string: "https://github.com/prasad-rently/halo-mac/issues")!)
+                Toggle("Remember app memory history between launches", isOn: $memoryTrendPersistence)
+                Text("Memory trends always work while Halo is open. This also keeps the per-app history on disk, which records which apps you run and when.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                Button("Clear Memory History Now", role: .destructive) {
+                    MemoryTrendTracker.shared.clearHistory()
+                }
             }
-            .padding(40)
-            .tabItem { Label("About", systemImage: "info.circle") }
         }
-        .frame(width: 560, height: 520)
     }
-}
 
+    private var clipboardTab: some View {
+        Form {
+            Section("History") {
+                Stepper("Keep \(clipboardLimit) items", value: $clipboardLimit, in: 50...500, step: 50)
+                Text("Older unpinned items are removed as new ones are copied. Pinned items are always kept.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Button("Clear All History Now", role: .destructive) { confirmClearClipboard = true }
+                    .confirmationDialog("Clear all clipboard history?", isPresented: $confirmClearClipboard) {
+                        Button("Clear History", role: .destructive) { appState.clearAllClipboard() }
+                    } message: {
+                        Text("This removes every saved item, including pinned ones. It can't be undone.")
+                    }
+            }
+            Section("Quick Picker Shortcut") {
+                HStack {
+                    Text("Open clipboard picker")
+                    Spacer()
+                    ShortcutRecorderView(
+                        keyCode: appState.shortcutKeyCode,
+                        modifiers: appState.shortcutModifiers
+                    ) { newKeyCode, newModifiers in
+                        appState.updateShortcut(keyCode: newKeyCode, modifiers: newModifiers)
+                    }
+                }
+                Text("Works from any app when Accessibility is granted.")
+                    .font(.caption).foregroundColor(.secondary)
+            }
+            Section("Privacy") {
+                Text("Clipboard items are stored only on this device and never synced to iCloud.")
+                    .font(.caption).foregroundColor(.secondary)
+            }
+        }
+    }
+
+    private var alertsTab: some View {
+        Form {
+            Section("CPU Alerts") {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("CPU sustained high: \(Int(alertCPUThreshold * 100))%")
+                    Slider(value: $alertCPUThreshold, in: 0.50...0.99, step: 0.05)
+                        .tint(.haloAccent)
+                        .labelsHidden()
+                    Text("Alert fires when CPU stays above this threshold for 10+ seconds.")
+                        .font(.caption).foregroundColor(.secondary)
+                }
+            }
+            Section("Memory Alerts") {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("RAM pressure: \(Int(alertRAMThreshold * 100))%")
+                    Slider(value: $alertRAMThreshold, in: 0.50...0.99, step: 0.05)
+                        .tint(.haloPurple)
+                        .labelsHidden()
+                }
+            }
+            Section("Disk Alerts") {
+                Picker("Alert when free space is below", selection: $alertDiskFreeGB) {
+                    Text("1 GB").tag(1.0)
+                    Text("2 GB").tag(2.0)
+                    Text("5 GB").tag(5.0)
+                    Text("10 GB").tag(10.0)
+                }
+            }
+            Section("Battery Alerts") {
+                Stepper("Low battery warning: \(alertBatteryLow)%",
+                        value: $alertBatteryLow, in: 10...40, step: 5)
+                Stepper("Critical battery alert: \(alertBatteryCritical)%",
+                        value: $alertBatteryCritical, in: 5...20, step: 5)
+                Text("You'll also get a notification when charging is complete.")
+                    .font(.caption).foregroundColor(.secondary)
+            }
+        }
+    }
+
+    private var menuBarTab: some View {
+        Form {
+            Section("Visible Modules") {
+                Toggle("CPU usage", isOn: $showCPU)
+                Toggle("RAM pressure", isOn: $showRAM)
+                Toggle("Network ↑↓", isOn: $showNet)
+                Toggle("Battery %", isOn: $showBattery)
+                Toggle("Disk I/O", isOn: $showDisk)
+            }
+            Section("Display") {
+                // F-008: icon style picker
+                Picker("Status Item Style", selection: $displayStyle) {
+                    ForEach(MenuBarDisplayStyle.selectable) { style in
+                        Text(style.label).tag(style.rawValue)
+                    }
+                }
+                .pickerStyle(.menu)
+            }
+        }
+    }
+
+    private var aboutTab: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "sparkles")
+                .font(.system(size: 48))
+                .foregroundColor(.haloAccent)
+            Text("Halo").font(HaloFont.display(24, weight: .heavy))
+            // Read from the bundle, never a literal: this said "Version 2.2"
+            // while the app shipped as 2.3, and showed a git SHA in the
+            // "Build" slot where CFBundleVersion belongs.
+            Text("Version \(Build.version) (Build \(Build.buildNumber))")
+                .foregroundColor(.secondary)
+            // Dev-only, and gated on the bundle id rather than #if DEBUG —
+            // shipped releases are cut from the Debug configuration, so this
+            // line rendered on every release build too. See Build.isDevBuild.
+            if Build.isDevBuild {
+                Text("dev · \(Build.token) · \(Build.commit)")
+                    .font(.caption2).foregroundColor(.secondary)
+            }
+            Divider()
+            Link("Check for Updates", destination: URL(string: "https://github.com/prasad-rently/halo-mac/releases")!)
+            Link("Send Feedback", destination: URL(string: "https://github.com/prasad-rently/halo-mac/issues")!)
+        }
+        .padding(40)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
 }
 
 // MARK: - Shortcut Recorder
