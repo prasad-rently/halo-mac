@@ -543,7 +543,7 @@ Static screens, to be agreed **before implementation**. All file names and figur
 
 **Design rules**
 
-- Halo dark tokens (). One exception: tertiary text uses `#838da4`, because `haloText3` (`#4a5568`) is too faint to read on the dark background.
+- Halo dark tokens (`DesignSystem.swift`), with two text colours lightened: tertiary `#838da4`, because `haloText3` (`#4a5568`) is too faint to read on the dark background, and secondary `#a3acc2`, to keep it distinct from tertiary. Button fills are slightly darker than `haloAccent` and `haloRed` so white labels stay readable.
 - The Quick Search panel is 760 × 520. Focus stays in the search field while the arrow keys move the selection.
 - The inspector shows beside results from 1100 px wide; below that it is a toggle.
 - Partial index, missing permission and unavailable content search are always stated on screen.
