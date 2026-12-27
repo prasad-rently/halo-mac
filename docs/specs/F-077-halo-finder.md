@@ -521,3 +521,31 @@ Study recorded in [`../HALO_MOBILE_ROADMAP.md`](../HALO_MOBILE_ROADMAP.md) §9.
 - **iOS 🟡 Adapt:** no whole-device access. Only Halo's own files and folders the user picks ([directory access](https://developer.apple.com/documentation/uikit/providing-access-to-directories)). No Quick Search over other apps.
 - **Android 🟡 Adapt:** a file manager is a permitted use of [All files access](https://support.google.com/googleplay/android-developer/answer/10467955?hl=en), subject to Play review; other apps' private folders stay closed. Sideloaded builds avoid the review but not the permission.
 - **Priority P2,** after the desktop v2.8. The query syntax and arrangement rules should be written as portable specs with shared fixtures.
+
+---
+
+## 15. Screen design (v2.8)
+
+Static screens, to be agreed **before implementation**. All file names and figures in them are made up. The v2.9 browser window is not designed yet.
+
+| Screen | Covers |
+|---|---|
+| [Layouts and flow](F-077-screens/00-wireframes.png) | — |
+| [Quick Search, empty query](F-077-screens/01-quick-search-empty.png) | FR-Q1, FR-Q5 |
+| [Results with understood filters and preview](F-077-screens/02-quick-search-results.png) | FR-S1, S6, S7 |
+| [Action menu](F-077-screens/03-quick-search-actions.png) | FR-O2, FR-Q3 |
+| [Nothing found: why, and the fix](F-077-screens/04-nothing-found.png) | FR-S8 |
+| [Search page with inspector](F-077-screens/05-search-page.png) | FR-S9, FR-P1–P5 |
+| [Move to Trash confirmation](F-077-screens/06-trash-confirm.png) | SAFE-1, 2, 6 |
+| [First run: choose places](F-077-screens/07-first-run.png) | §9.4 |
+| [Search settings](F-077-screens/08-settings.png) | §10.2, D6 |
+| [Banners and states](F-077-screens/09-states.png) | §9, §11 |
+
+**Design rules**
+
+- Halo dark tokens (). One exception: tertiary text uses `#838da4`, because `haloText3` (`#4a5568`) is too faint to read on the dark background.
+- The Quick Search panel is 760 × 520. Focus stays in the search field while the arrow keys move the selection.
+- The inspector shows beside results from 1100 px wide; below that it is a toggle.
+- Partial index, missing permission and unavailable content search are always stated on screen.
+- Not yet designed: saved-search editor, "+ Filter" menu, tag editor, hotkey recorder, share and HaloShare device pickers.
+
