@@ -580,6 +580,10 @@ struct MenuBarQuickActions: View {
                     .tracking(1.5)
                 Spacer()
             }
+            FinderPill(title: "Search files", icon: "magnifyingglass") {
+                QuickSearchController.shared.show()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
                 ForEach(actions, id: \.label) { action in
                     MenuBarQuickActionButton(icon: action.icon, label: action.label) {

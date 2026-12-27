@@ -107,3 +107,52 @@ struct FinderFrecencyTests {
         #expect(store.entries["/f0"] == nil)
     }
 }
+
+struct FinderTrashTests {
+
+    @Test func systemFilesAndDrivesWithoutATrashStayPut() {
+        let plan = TrashPlan.make([item("/System/Library/x"), item("/Volumes/Stick/a"), item("/u/a.txt")],
+                                  home: "/u") { !$0.path.hasPrefix("/Volumes/Stick") }
+        #expect(plan.items.map(\.path) == ["/u/a.txt"])
+        #expect(plan.refused.map(\.path) == ["/System/Library/x"])
+        #expect(plan.noTrash.map(\.path) == ["/Volumes/Stick/a"])
+    }
+
+    @Test func aFolderTakesItsSelectedChildrenWithIt() {
+        let plan = TrashPlan.make([item("/u/dir/child"), item("/u/dir", directory: true), item("/u/dir2")],
+                                  home: "/u") { _ in true }
+        #expect(plan.items.map(\.path).sorted() == ["/u/dir", "/u/dir2"])
+    }
+
+    @Test func appsAndLibraryFilesAreWarnedAbout() {
+        let plan = TrashPlan.make([item("/Applications/X.app", directory: true), item("/u/Library/y")],
+                                  home: "/u") { _ in true }
+        #expect(plan.warnings.count == 2)
+    }
+
+    @Test func aRefusedFileIsReportedAndKept() {
+        struct NoTrash: Error {}
+        let plan = TrashPlan.make([item("/u/a"), item("/u/b")], home: "/u") { _ in true }
+        let result = FileActions.trash(plan) { url in
+            if url.lastPathComponent == "b" { throw NoTrash() }
+        }
+        #expect(result.moved == ["/u/a"])
+        #expect(result.failed == ["b"])
+        #expect(result.message?.contains("left in place") == true)
+    }
+
+    @Test func copiedPathsAreQuotedSafely() {
+        let form = FileActions.TextForm.quotedPath.text(for: item("/u/it's here.txt"))
+        #expect(form == #"'/u/it'\''s here.txt'"#)
+        #expect(FileActions.TextForm.relativePath.text(for: item("/u/a/b"), home: "/u") == "~/a/b")
+    }
+
+    @Test func checksumsCompareIgnoringSpacingAndCase() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("halo-sha-\(UUID())")
+        try Data("abc".utf8).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let digest = try #require(FileDetails.sha256(of: url))
+        #expect(digest == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+        #expect(FileDetails.matches("BA7816BF 8F01CFEA 414140DE 5DAE2223 B00361A3 96177A9C B410FF61 F20015AD", digest: digest))
+    }
+}

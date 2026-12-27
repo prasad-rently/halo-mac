@@ -77,7 +77,7 @@ final class FinderService: ObservableObject {
         didSet { if settings != oldValue { settingsChanged(from: oldValue) } }
     }
 
-    static let isSandboxed: Bool = {
+    nonisolated static let isSandboxed: Bool = {
         guard let task = SecTaskCreateFromSelf(nil) else { return false }
         let value = SecTaskCopyValueForEntitlement(task, "com.apple.security.app-sandbox" as CFString, nil)
         return (value as? Bool) == true
@@ -147,12 +147,13 @@ final class FinderService: ObservableObject {
             || ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue
         let since = IndexWatcher.currentEventID()
         state = .indexing(files: 0)
-        scan = Task { [weak self] in
-            await index.rebuild(roots: roots, rules: rules, threads: constrained ? 1 : 4) { count in
-                Task { @MainActor [weak self] in
-                    if case .indexing = self?.state { self?.state = .indexing(files: count) }
-                }
+        let progress: @Sendable (Int) -> Void = { [weak self] count in
+            Task { @MainActor [weak self] in
+                if case .indexing = self?.state { self?.state = .indexing(files: count) }
             }
+        }
+        scan = Task { [weak self] in
+            await index.rebuild(roots: roots, rules: rules, threads: constrained ? 1 : 4, progress: progress)
             guard !Task.isCancelled, let self else { return }
             await index.setEventID(since)
             await self.refreshSummary()

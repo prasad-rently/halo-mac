@@ -122,6 +122,16 @@ struct HaloApp: App {
                     WeeklyDigestScheduler.shared.start(appState: appState)
                     // F-052: restore Lethe rooms and reconnect to the relay
                     LetheManager.shared.start()
+                    // F-077: Quick Search shortcut, then load the file index
+                    // (nothing is read until places have been chosen).
+                    QuickSearchController.shared.onShowInHalo = { text in
+                        FinderRouter.shared.pending = text
+                        appState.selectedModule = .search
+                        (NSApp.delegate as? HaloAppDelegate)?.surfaceMainWindow()
+                    }
+                    QuickSearchHotKey.shared.onPress = { QuickSearchController.shared.toggle() }
+                    QuickSearchHotKey.shared.register(QuickSearchShortcut.saved)
+                    await FinderService.shared.start()
                 }
                 // F-041: handle halo:// deep links for action sharing
                 // F-052: and lethe:// invites, which the mobile app also emits
@@ -200,7 +210,7 @@ final class HaloAppDelegate: NSObject, NSApplicationDelegate {
 
     /// Bring an existing content window forward, or ask AppKit to open one if
     /// the WindowGroup produced none.
-    private func surfaceMainWindow() {
+    func surfaceMainWindow() {
         DispatchQueue.main.async {
             NSApp.setActivationPolicy(.regular)
             if let window = NSApp.windows.first(where: { $0.canBecomeMain && $0.contentView != nil }) {
