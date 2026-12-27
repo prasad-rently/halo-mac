@@ -1,6 +1,6 @@
 # F-077 — Halo Finder: smart file manager and Quick Search (BRD)
 
-> **Status:** 📝 Draft for owner review — no code written. **Target:** v2.8. **Platform:** Desktop (mobile: 🟡 iOS / 🟡 Android, see §14).
+> **Status:** 📝 Draft for owner review — no code written. **Target:** v2.8 (search), v2.9 (browser window). **Scope decided by the owner 2026-12-27: search first.** **Platform:** Desktop (mobile: 🟡 iOS / 🟡 Android, see §14).
 > **Relates to:** Files module, F-030 (iCloud Drive), F-038, F-046/F-047 (AI), F-050 HaloShare, F-071 (PDF tools), unmerged external drive indexer (`feat/f051-external-drive-indexer`).
 > **Naming:** "Halo Finder" is a working name. "Finder" is Apple's name for its own app, so the shipped name is open question OQ-1.
 > **F-id note:** `F-077` is the first ID after the v2.7 range (F-059 – F-076). The external drive indexer branch also calls itself `F-051`, which collides with Lucky Draw.
@@ -124,10 +124,10 @@ Columns: **Fi** Finder+Spotlight · **PF** Path Finder · **FL** ForkLift/Comman
 | Natural-language query | 🟡 | — | — | 🟡 | — | 🟡 | — | — | — | **v2.8** (rules), v3 (model) |
 | Global quick-search panel | ✅ | — | — | ✅ | 🟡 | 🟡 | ✅ | — | 🟡 | **v2.8** |
 | Actions on a result | 🟡 | 🟡 | — | ✅ | 🟡 | 🟡 | ✅ | 🟡 | — | **v2.8** |
-| Tabs | ✅ | ✅ | ✅ | — | — | ✅ | — | ✅ | ✅ | **v2.8** |
+| Tabs | ✅ | ✅ | ✅ | — | — | ✅ | — | ✅ | ✅ | v2.9 |
 | Dual / multi pane | — | ✅ | ✅ | — | — | — | — | ✅ | 🟡 | v2.9 |
 | Drop Stack / file buffer | — | ✅ | 🟡 | ✅ | — | — | — | 🟡 | — | v2.9 |
-| Flat view | — | ? | ? | — | ✅ | — | ✅ | ✅ | — | **v2.8** |
+| Flat view | — | ? | ? | — | ✅ | — | ✅ | ✅ | — | v2.9 |
 | Batch rename with preview | 🟡 | ✅ | ✅ | — | — | ✅ | 🟡 | ✅ | ✅ | v2.9 |
 | Folder compare / sync | — | ✅ | ✅ | — | — | — | — | ✅ | — | Later |
 | Remote (SFTP, S3) | 🟡 | 🟡 | ✅ | — | — | 🟡 | 🟡 | 🟡 | ✅ | Later |
@@ -135,26 +135,27 @@ Columns: **Fi** Finder+Spotlight · **PF** Path Finder · **FL** ForkLift/Comman
 | "Which app has this file open" | — | 🟡 | — | — | — | ✅ | — | 🟡 | — | v2.9 |
 | Git status in list | — | 🟡 | 🟡 | — | — | — | — | 🟡 | 🟡 | v2.9 |
 | User-defined actions | ✅ | ✅ | 🟡 | ✅ | — | 🟡 | 🟡 | ✅ | ✅ | **v2.8** (Halo Actions) |
-| Arrange by origin / work session / version family | — | — | — | — | — | — | — | — | — | **v2.8–v2.9** |
+| Arrange by origin / work session / version family | — | — | — | — | — | — | — | — | — | v2.9 |
 
 ---
 
 ## 6. Finder parity list
 
 Phase: **8** = v2.8 · **9** = v2.9 · **L** = later · **✗** = will not or cannot.
+In v2.8 these apply to search results: preview, open, share, tags, Get Info, saved searches, and move to Trash (with confirmation). Browsing folders and other file operations arrive with the v2.9 window.
 
 | Area | Feature | Phase | Note |
 |---|---|---|---|
-| Views | List, Icon | 8 | |
+| Views | List, Icon | 9 | |
 | | Column, Gallery | 9 | |
-| | Per-folder view settings, column choice and width | 8 | |
-| Navigation | Sidebar (favourites, volumes, iCloud, tags), back/forward/up, path bar, Go to Folder, tabs, multiple windows, status bar | 8 | |
-| | Recents | 8 | From Spotlight last-used date plus Halo's own opens |
+| | Per-folder view settings, column choice and width | 9 | |
+| Navigation | Sidebar (favourites, volumes, iCloud, tags), back/forward/up, path bar, Go to Folder, tabs, multiple windows, status bar | 9 | |
+| | Recents | 9 | From Spotlight last-used date plus Halo's own opens |
 | | Toolbar customisation | L | |
-| Selection & input | Multi-select, type-to-select, keyboard navigation, Finder shortcuts | 8 | |
-| | Drag and drop within Halo and with other apps | 8 | |
-| File operations | New folder, rename, copy, cut/paste-move, duplicate, move to Trash, undo/redo | 8 | §10 rules |
-| | Copy/move progress, pause, cancel, conflict sheet (keep both / replace / skip) | 8 | |
+| Selection & input | Multi-select, type-to-select, keyboard navigation, Finder shortcuts | 9 | |
+| | Drag and drop within Halo and with other apps | 9 | |
+| File operations | New folder, rename, copy, cut/paste-move, duplicate, move to Trash, undo/redo | 9 | §10 rules |
+| | Copy/move progress, pause, cancel, conflict sheet (keep both / replace / skip) | 9 | |
 | | Make alias | 9 | |
 | | Compress to zip / expand | 9 | |
 | | Batch rename | 9 | |
@@ -162,7 +163,7 @@ Phase: **8** = v2.8 · **9** = v2.9 · **L** = later · **✗** = will not or ca
 | | Empty Trash, Delete Immediately | ✗ | Project rule. "Open Trash in Finder" instead (OQ-6) |
 | Preview | Quick Look (space bar), thumbnails, preview pane | 8 | |
 | | Markup / rotate / trim from preview | 9 | |
-| Organising | Sort and group, folders on top | 8 | |
+| Organising | Sort and group, folders on top | 9 | |
 | | Tags: show, add, remove, filter | 8 | |
 | | Folder colour and symbol | L | No public API confirmed |
 | | Smart Folders (saved searches) | 8 | Halo-owned; reading `.savedSearch` files is L |
@@ -172,7 +173,7 @@ Phase: **8** = v2.8 · **9** = v2.9 · **L** = later · **✗** = will not or ca
 | Share | System share sheet, AirDrop | 8 | |
 | | iCloud collaboration links | L | Spike needed |
 | | Burn disc | ✗ | |
-| Volumes | Eject, show free space | 8 | |
+| Volumes | Eject, show free space | 9 | |
 | | Connect to server (SMB) | 9 | System mounts it; Halo browses it |
 | | iCloud download / remove download | 9 | |
 | System | Desktop icons, Open/Save dialogs, Dock Trash | ✗ | §9.5 |
@@ -193,7 +194,7 @@ Phase: **8** = v2.8 · **9** = v2.9 · **L** = later · **✗** = will not or ca
 | FR-S6 | Every result can answer **"why is this here?"**: which field matched, with a highlighted snippet. | 8 |
 | FR-S7 | Plain-English queries become filter chips ("pdfs from last week bigger than 2 mb"). Unrecognised words stay as name text. Runs locally. | 8 |
 | FR-S8 | **"Can't find it?"** explains: excluded folder, hidden file, not yet indexed, missing permission, unmounted drive — with a button to widen the search. | 8 |
-| FR-S9 | Save a search as a smart folder in the sidebar; optional result-count badge. | 8 |
+| FR-S9 | Save a search as a smart folder in the search page's sidebar; optional result-count badge. | 8 |
 | FR-S10 | Search image text (OCR) and, for chosen folders, meaning-based search using the on-device embedder. | 9 |
 | FR-S11 | Offline catalogue of external drives. | 9 |
 | FR-S12 | Ask an AI provider or on-device model ("the invoice from the plumber"), opt-in, showing what will be sent first. | L |
@@ -224,7 +225,8 @@ Halo is not an editor suite. It does small edits where opening an app is overkil
 
 | ID | Requirement | Phase |
 |----|-------------|:--:|
-| FR-E1 | Inline rename; tag editing. | 8 |
+| FR-E1 | Tag editing. | 8 |
+| FR-E0 | Inline rename. | 9 |
 | FR-E2 | Batch rename: stacked rules (replace, regex, case, numbering, date, metadata tokens), live preview, conflict check, one-step undo, presets. | 9 |
 | FR-E3 | Text and code editing in the preview pane, with syntax highlighting (reuse F-038). | 9 |
 | FR-E4 | Images: rotate, crop, resize, convert. PDFs: merge, compress (reuse F-071). Media: trim, extract audio. | 9 |
@@ -244,15 +246,15 @@ Halo is not an editor suite. It does small edits where opening an app is overkil
 
 ### 7.6 Sorting and arranging
 
-Standard: name (natural order), kind, size, three dates, tags; **up to three sort keys**; group by any of them; flat view; saved per folder (phase 8).
+Standard: name (natural order), kind, size, three dates, tags; **up to three sort keys**; group by any of them; flat view; saved per folder (phase 9). In v2.8, search results sort by relevance, name, kind, size or date.
 
 New arrangements, all **read-only views** that never move files:
 
 | ID | Arrangement | What it does | Signal | Phase |
 |----|-------------|--------------|--------|:--:|
-| FR-A1 | **Sessions** | Groups files worked on in one sitting ("Tue afternoon · 14 files") | Gaps between modified/added times | 8 |
-| FR-A2 | **Origin** | Groups by website, AirDrop sender, mail sender, "made on this Mac" | Where-from metadata | 8 |
-| FR-A3 | **Frecency** | What you actually use, first | Halo opens + last-used date | 8 |
+| FR-A1 | **Sessions** | Groups files worked on in one sitting ("Tue afternoon · 14 files") | Gaps between modified/added times | 9 |
+| FR-A2 | **Origin** | Groups by website, AirDrop sender, mail sender, "made on this Mac" | Where-from metadata | 9 |
+| FR-A3 | **Frecency** | What you actually use, first | Halo opens + last-used date | 9 |
 | FR-A4 | **Version families** | Collapses `report.docx`, `report v2`, `report final (1)` into one row, newest on top | Name stems + content hash | 9 |
 | FR-A5 | **Needs attention** | Large, old, duplicated or never opened since download, with the reason shown | Size, dates, duplicate detector | 9 |
 | FR-A6 | **Projects** | Treats a folder with `.git`, `package.json`, `.xcodeproj` etc. as one unit with type and last activity | Marker files | 9 |
@@ -270,7 +272,7 @@ New arrangements, all **read-only views** that never move files:
 |----|-------------|
 | FR-Q1 | Global hotkey (default ⌥Space, configurable) toggles a floating panel over any app, including full screen. Never silently takes ⌘Space; a user who wants it must first free it in System Settings. |
 | FR-Q2 | Same index and operators as the window. Sections: Files, Folders, Apps, Smart Folders, Recent. |
-| FR-Q3 | ↩ open · ⌘↩ reveal in Halo · ⌘R reveal in Finder · Space/⌘Y Quick Look · ⌘K actions · ⌘C copy file · ⌥⌘C copy path · ⌘⌫ trash (confirm). |
+| FR-Q3 | ↩ open · ⌘↩ show in the Halo search page · ⌘R reveal in Finder · Space/⌘Y Quick Look · ⌘K actions · ⌘C copy file · ⌥⌘C copy path · ⌘⌫ trash (confirm). |
 | FR-Q4 | Drag a result straight into another app. |
 | FR-Q5 | Empty query shows recent and frequent files. |
 | FR-Q6 | Drop Stack: collect several results, then move, share or zip them together (phase 9). |
@@ -295,10 +297,11 @@ Halo/Core/Finder/
   QueryParser         operators + plain-English rules → filter chips
   FileOperationEngine actor, copy/move/rename/trash, progress, conflicts
   OperationJournal    undo/redo records, persisted
-  DirectoryModel      one folder's listing, sort, group, arrangement
+  DirectoryModel      one folder's listing, sort, group, arrangement (v2.9)
 Halo/Features/Finder/
-  FinderWindow, list/icon views (AppKit wrapped), Sidebar, PathBar,
-  Inspector, QuickSearchPanel, FinderSettings
+  SearchPage (results, filters, saved searches), Inspector,
+  QuickSearchPanel, FinderSettings
+  v2.9: FinderWindow, list/icon views (AppKit wrapped), Sidebar, PathBar
 ```
 
 ### 9.2 Indexing sources
@@ -430,27 +433,35 @@ Sizes are relative (S/M/L), not calendar estimates.
 | S4 | AppKit table in SwiftUI with 100k rows, inline rename, drag and drop | Meets §11 |
 | S5 | ⌥Space via `RegisterEventHotKey`, panel over full-screen apps | Works without Accessibility |
 
-### v2.8 — "Find anything" (realistic scope)
+### v2.8 — "Halo Search" (decided: search first)
 
 | Milestone | Content | Size |
 |---|---|---|
 | M1 | Index: crawler, store, watcher, exclusions, permission onboarding | L |
-| M2 | Search engine, operators, Spotlight content, ranking, "why" and "can't find it" | L |
-| M3 | Quick Search panel and actions | M |
-| M4 | Window: list and icon views, sidebar, path bar, tabs, sort/group/flat, Quick Look, smart folders | L |
-| M5 | Safe operations with journal and undo, drag and drop | L |
-| M6 | Inspector (read), Open With, share sheet, HaloShare, tags | M |
-| M7 | Sessions, Origin and Frecency arrangements; plain-English chips | M |
+| M2 | Search engine, operators, plain-English chips, Spotlight content, ranking with frecency, "why" and "can't find it" | L |
+| M3 | Quick Search panel and actions; search page with results, filters and saved searches | M |
+| M6 | Inspector (read), Quick Look, Open With, share sheet, HaloShare, tags, move to Trash | M |
 
-This is large for one release. **If it has to be cut:** ship M1–M3 and M6 as v2.8 ("Halo Search") and move the window (M4, M5) to v2.9. Cut M7 first.
+Not in v2.8: folder browsing, rename, copy, move, undo and the new arrangements. (M4, M5 and M7 below move to v2.9; the numbering is kept.)
+
+Trash in v2.8 follows SAFE-1, 2, 6, 7 and 9. Recovery is from the macOS Trash until the journal arrives with M5.
 
 ### v2.9 — "Work with files"
-Dual pane, column and gallery views, batch rename, Drop Stack, small editors, compress/expand, version families / needs attention / projects / timeline, OCR and meaning search, external-drive catalogue, share-safely.
+
+| Milestone | Content | Size |
+|---|---|---|
+| M4 | Window: list and icon views, sidebar, path bar, tabs, sort/group/flat | L |
+| M5 | Safe operations with journal and undo, rename, copy, move, drag and drop | L |
+| M7 | Sessions, Origin and Frecency arrangements | M |
+
+Then, as capacity allows: dual pane, column and gallery views, batch rename, Drop Stack, small editors, compress/expand, version families / needs attention / projects / timeline, OCR and meaning search, external-drive catalogue, share-safely.
 
 ### Later
 SFTP/S3, archive browsing, folder compare and sync, topic clustering, tidy suggestions, model-based questions, notarised build.
 
 ### 12.1 v2.8 acceptance criteria
+
+AC-6 and AC-7 (copy and undo) are listed separately for v2.9.
 
 | # | Criterion |
 |---|---|
@@ -458,13 +469,18 @@ SFTP/S3, archive browsing, folder compare and sync, topic clustering, tidy sugge
 | AC-2 | A hidden file and a file under a Spotlight-excluded folder are found by name. |
 | AC-3 | A phrase inside a PDF is found, with a snippet. |
 | AC-4 | §11 targets measured and recorded on a ≥1M-file machine. |
-| AC-5 | Trash, replace and cross-volume move leave every original recoverable; a test asserts no `removeItem` in the module. |
-| AC-6 | Cancelling a large copy midway leaves source and destination consistent. |
-| AC-7 | Undo reverses rename, move, copy and trash; it refuses safely when the file changed since. |
+| AC-5 | A trashed result is recoverable from the macOS Trash; on a volume with no Trash the action is refused; a test asserts no `removeItem` in the module. |
 | AC-8 | Without Full Disk Access the module works and says what is missing. |
 | AC-9 | Sandboxed build degrades to chosen folders with no crash or silent empty result. |
 | AC-10 | No path or query appears in logs or Sentry payloads. |
-| AC-11 | Every row in §6 marked **8** is clicked through in the running app. |
+| AC-11 | Every row in §6 marked **8**, and every FR marked **8**, is clicked through in the running app. |
+
+**v2.9 additions**
+
+| # | Criterion |
+|---|---|
+| AC-6 | Cancelling a large copy midway leaves source and destination consistent; replace and cross-volume move leave every original recoverable. |
+| AC-7 | Undo reverses rename, move, copy and trash; it refuses safely when the file changed since. |
 
 ---
 
@@ -474,7 +490,7 @@ SFTP/S3, archive browsing, folder compare and sync, topic clustering, tidy sugge
 
 | # | Risk | Mitigation |
 |---|---|---|
-| R-1 | **Scope.** "All Finder features" is years of polish; users compare with Finder's edge cases | Ship search first; keep Finder one keystroke away |
+| R-1 | **Scope.** "All Finder features" is years of polish; users compare with Finder's edge cases | Search ships first (decided); keep Finder one keystroke away |
 | R-2 | Apple tightens Full Disk Access or TCC | Feature degrades to chosen folders |
 | R-3 | A file-operation bug loses data | §10, journal, tests on a scratch volume before UI |
 | R-4 | macOS 27 Spotlight and Siri AI cover much of the language search | Lead on completeness, operators, explanation, arrangements and actions; local-only |
@@ -486,8 +502,8 @@ SFTP/S3, archive browsing, folder compare and sync, topic clustering, tidy sugge
 
 | # | Question | Recommendation |
 |---|---|---|
-| OQ-1 | Name: "Halo Finder", "Halo Files", "Halo Explorer"? | **Halo Search** if M4/M5 are cut; otherwise Halo Files |
-| OQ-2 | v2.8 scope: full M1–M7, or search-only first? | Search first (M1–M3, M6), window in v2.9 |
+| OQ-1 | Name of the v2.8 feature and, later, the window? | **Halo Search** for v2.8; Halo Files when the window arrives |
+| ~~OQ-2~~ | ~~v2.8 scope~~ | **Decided 2026-12-27: search first** (M1–M3, M6); window in v2.9 |
 | OQ-3 | Quick Search hotkey — ⌥Space (also used by some launchers), or take over ⌘Space? | ⌥Space, changeable |
 | OQ-4 | New sidebar module, or grow the existing Files module? | New module, linked from Files |
 | OQ-5 | Revive the external drive indexer as the base, or drop it and rewrite? | Revive its store and hotkey code |
