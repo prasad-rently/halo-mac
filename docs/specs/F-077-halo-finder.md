@@ -1,6 +1,6 @@
 # F-077 — Halo Finder: smart file manager and Quick Search (BRD)
 
-> **Status:** 📝 Draft for owner review — no code written. **Target:** v2.8 (search), v2.9 (browser window). **Scope decided by the owner 2026-12-27: search first.** **Platform:** Desktop (mobile: 🟡 iOS / 🟡 Android, see §14).
+> **Status:** 📝 Draft — no code written. **v2.8 screen design approved by the owner 2026-12-27** (§15); open questions OQ-1 and OQ-3 – OQ-9 still on their recommended defaults. **Target:** v2.8 (search), v2.9 (browser window). **Scope decided by the owner 2026-12-27: search first.** **Platform:** Desktop (mobile: 🟡 iOS / 🟡 Android, see §14).
 > **Relates to:** Files module, F-030 (iCloud Drive), F-038, F-046/F-047 (AI), F-050 HaloShare, F-071 (PDF tools), unmerged external drive indexer (`feat/f051-external-drive-indexer`).
 > **Naming:** "Halo Finder" is a working name. "Finder" is Apple's name for its own app, so the shipped name is open question OQ-1.
 > **F-id note:** `F-077` is the first ID after the v2.7 range (F-059 – F-076). The external drive indexer branch also calls itself `F-051`, which collides with Lucky Draw.
@@ -526,7 +526,7 @@ Study recorded in [`../HALO_MOBILE_ROADMAP.md`](../HALO_MOBILE_ROADMAP.md) §9.
 
 ## 15. Screen design (v2.8)
 
-Static screens, to be agreed **before implementation**. All file names and figures in them are made up. The v2.9 browser window is not designed yet.
+Static screens, **approved by the owner on 2026-12-27**. All file names and figures in them are made up. The v2.9 browser window is not designed yet.
 
 | Screen | Covers |
 |---|---|
