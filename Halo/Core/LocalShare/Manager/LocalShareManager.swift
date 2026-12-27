@@ -98,7 +98,18 @@ final class LocalShareManager: ObservableObject {
 
     // MARK: - Sending
 
+    /// Failures are published to `errorMessage` (and rethrown), so every caller's
+    /// transfer shows up in the HaloShare screen even if it ignores the error.
     func send(urls: [URL], to device: ShareDevice) async throws {
+        do {
+            try await performSend(urls: urls, to: device)
+        } catch {
+            errorMessage = "Couldn't send to \(device.alias): \(error.localizedDescription)"
+            throw error
+        }
+    }
+
+    private func performSend(urls: [URL], to device: ShareDevice) async throws {
         let files = expandURLsToShareFiles(urls)
         guard !files.isEmpty else { return }
 
@@ -108,10 +119,10 @@ final class LocalShareManager: ObservableObject {
         let response = try await client.prepareUpload(to: device, files: files)
         let sessionId = response.sessionId
 
-        // Assign tokens to files
-        var tokenedFiles = files.map { file -> ShareFile in
-            let token = response.files[file.id] ?? ""
-            return file.with(token: token)
+        // The response lists only the files the receiver accepted. Uploading the
+        // others would be refused and fail the whole transfer.
+        let tokenedFiles = files.compactMap { file in
+            response.files[file.id].map { file.with(token: $0) }
         }
 
         let session = ShareSession(
@@ -119,48 +130,63 @@ final class LocalShareManager: ObservableObject {
             direction: .sending,
             peer: device,
             files: tokenedFiles,
-            state: .active(filesCompleted: 0, filesTotal: files.count),
+            state: .active(filesCompleted: 0, filesTotal: tokenedFiles.count),
             startedAt: Date()
         )
         activeSessions.append(session)
 
         // Upload all files
-        var completedCount = 0
-        try await client.sendAll(files: tokenedFiles, sessionId: sessionId, to: device) { [weak self] fileId, sent, total in
-            Task { @MainActor in
-                self?.updateSendProgress(sessionId: sessionId, fileId: fileId, bytesSent: sent, totalBytes: total)
+        do {
+            try await client.sendAll(files: tokenedFiles, sessionId: sessionId, to: device) { [weak self] fileId, sent, total in
+                Task { @MainActor in
+                    self?.updateSendProgress(sessionId: sessionId, fileId: fileId, bytesSent: sent, totalBytes: total)
+                }
             }
+        } catch {
+            failSend(sessionId: sessionId, files: tokenedFiles, to: device, reason: error.localizedDescription)
+            await client.cancelSession(sessionId, on: device)
+            throw error
         }
 
         // Mark complete
         if let idx = activeSessions.firstIndex(where: { $0.id == sessionId }) {
             activeSessions[idx].state = .completed
             activeSessions[idx].completedAt = Date()
-
-            let record = TransferRecord(
-                id: sessionId,
-                peerAlias: device.alias,
-                peerFingerprint: device.fingerprint,
-                direction: .sending,
-                fileCount: files.count,
-                totalBytes: files.reduce(0) { $0 + $1.size },
-                date: Date(),
-                status: .completed,
-                fileNames: files.map(\.fileName)
-            )
-            transferHistory.insert(record, at: 0)
-            saveHistory()
-
-            // Remove from active after delay
-            Task {
-                try? await Task.sleep(nanoseconds: 3_000_000_000)
-                await MainActor.run {
-                    self.activeSessions.removeAll { $0.id == sessionId }
-                }
-            }
+            recordSend(sessionId: sessionId, files: tokenedFiles, to: device, status: .completed)
         }
 
-        postNotification(title: "Transfer Complete", body: "Sent \(files.count) file(s) to \(device.alias)")
+        postNotification(title: "Transfer Complete", body: "Sent \(tokenedFiles.count) file(s) to \(device.alias)")
+    }
+
+    private func failSend(sessionId: String, files: [ShareFile], to device: ShareDevice, reason: String) {
+        guard let idx = activeSessions.firstIndex(where: { $0.id == sessionId }) else { return }
+        activeSessions[idx].state = .failed(reason)
+        activeSessions[idx].completedAt = Date()
+        recordSend(sessionId: sessionId, files: files, to: device, status: .failed)
+    }
+
+    private func recordSend(sessionId: String, files: [ShareFile], to device: ShareDevice, status: TransferRecordStatus) {
+        let record = TransferRecord(
+            id: sessionId,
+            peerAlias: device.alias,
+            peerFingerprint: device.fingerprint,
+            direction: .sending,
+            fileCount: files.count,
+            totalBytes: files.reduce(0) { $0 + $1.size },
+            date: Date(),
+            status: status,
+            fileNames: files.map(\.fileName)
+        )
+        transferHistory.insert(record, at: 0)
+        saveHistory()
+
+        // Remove from active after delay
+        Task {
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            await MainActor.run {
+                self.activeSessions.removeAll { $0.id == sessionId }
+            }
+        }
     }
 
     // MARK: - Receiving (Consent)
@@ -342,6 +368,7 @@ final class LocalShareManager: ObservableObject {
 
     private func updateSendProgress(sessionId: String, fileId: String, bytesSent: Int64, totalBytes: Int64) {
         guard let idx = activeSessions.firstIndex(where: { $0.id == sessionId }),
+              case .active = activeSessions[idx].state,
               let fileIdx = activeSessions[idx].files.firstIndex(where: { $0.id == fileId }) else { return }
         activeSessions[idx].files[fileIdx].bytesTransferred = bytesSent
         activeSessions[idx].files[fileIdx].status = .transferring

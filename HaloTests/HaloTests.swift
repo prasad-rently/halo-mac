@@ -1,4 +1,5 @@
 import Testing
+import Network
 import Foundation
 import CoreGraphics
 import ImageIO
@@ -4298,6 +4299,129 @@ func waitUntilListening(port: UInt16, timeout: TimeInterval = 10) async throws {
         try await Task.sleep(nanoseconds: 100_000_000)
     }
     throw NSError(domain: "HaloTests", code: 1, userInfo: [NSLocalizedDescriptionKey: "nothing listened on \(port) within \(timeout) s"])
+}
+
+// MARK: - HaloShare client: upload response status
+
+/// A receiver that drains one request and answers with a fixed status. With
+/// `acceptingFileIds`, `prepare-upload` is accepted and only the other requests get `status`.
+private final class StubUploadReceiver: @unchecked Sendable {
+    private let listener: NWListener
+    private let status: Int
+    private let acceptingFiles: Bool
+
+    init(port: UInt16, status: Int, acceptingFiles: Bool = false) throws {
+        self.status = status
+        self.acceptingFiles = acceptingFiles
+        listener = try NWListener(using: .tcp, on: NWEndpoint.Port(rawValue: port)!)
+    }
+
+    func start() async throws {
+        listener.newConnectionHandler = { [weak self] connection in
+            connection.start(queue: .global())
+            self?.drain(connection, Data())
+        }
+        try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
+            listener.stateUpdateHandler = { [weak listener] state in
+                switch state {
+                case .ready: listener?.stateUpdateHandler = nil; c.resume()
+                case .failed(let e): listener?.stateUpdateHandler = nil; c.resume(throwing: e)
+                default: break
+                }
+            }
+            listener.start(queue: .global())
+        }
+    }
+
+    func stop() { listener.cancel() }
+
+    private func drain(_ connection: NWConnection, _ buffer: Data) {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { data, _, done, error in
+            let all = buffer + (data ?? Data())
+            if let end = all.range(of: Data("\r\n\r\n".utf8)) {
+                let head = String(decoding: all[..<end.lowerBound], as: UTF8.self).lowercased()
+                let length = head.components(separatedBy: "\r\n")
+                    .first { $0.hasPrefix("content-length:") }
+                    .flatMap { Int($0.dropFirst(15).trimmingCharacters(in: .whitespaces)) } ?? 0
+                if all.count - end.upperBound >= length {
+                    var code = self.status, body = ""
+                    if self.acceptingFiles, head.contains("prepare-upload"),
+                       let request = try? JSONDecoder().decode(PrepareUploadRequest.self, from: Data(all[end.upperBound...])) {
+                        let tokens = request.files.keys.map { "\"\($0)\":\"t\"" }.joined(separator: ",")
+                        code = 200
+                        body = "{\"sessionId\":\"stub-session\",\"files\":{\(tokens)}}"
+                    }
+                    let reply = "HTTP/1.1 \(code) Stub\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)"
+                    connection.send(content: Data(reply.utf8), completion: .contentProcessed { _ in connection.cancel() })
+                    return
+                }
+            }
+            if done || error != nil { connection.cancel(); return }
+            self.drain(connection, all)
+        }
+    }
+}
+
+@Suite("HaloShare client — upload response status", .serialized)
+struct HaloShareClientStatusTests {
+
+    private func upload(answering status: Int) async throws {
+        let port = try freePort()
+        let stub = try StubUploadReceiver(port: port, status: status)
+        try await stub.start()
+        defer { stub.stop() }
+
+        let source = FileManager.default.temporaryDirectory.appendingPathComponent("halo-share-" + UUID().uuidString)
+        try Data(repeating: 7, count: 1024).write(to: source)
+        defer { try? FileManager.default.trashItem(at: source, resultingItemURL: nil) }
+        var file = ShareFile(id: "f1", fileName: "a.bin", size: 1024, fileType: "application/octet-stream")
+        file.sourceURL = source
+        let device = ShareDevice(alias: "stub", version: "2.1", deviceModel: nil, deviceType: .headless, fingerprint: "stub",
+                                 port: Int(port), protocol_: .http, download: false, ipAddress: "127.0.0.1", lastSeen: Date())
+        try await LocalShareClient.shared.uploadFile(file.with(token: "t"), sessionId: "s1", to: device) { _, _ in }
+    }
+
+    @Test("A rejected upload is reported to the UI and logged as failed")
+    @MainActor
+    func managerSurfacesRejection() async throws {
+        let port = try freePort()
+        let stub = try StubUploadReceiver(port: port, status: 500, acceptingFiles: true)
+        try await stub.start()
+        defer { stub.stop() }
+        let source = FileManager.default.temporaryDirectory.appendingPathComponent("halo-share-" + UUID().uuidString)
+        try Data([1]).write(to: source)
+        defer { try? FileManager.default.trashItem(at: source, resultingItemURL: nil) }
+        let device = ShareDevice(alias: "stub", version: "2.1", deviceModel: nil, deviceType: .headless, fingerprint: "stub",
+                                 port: Int(port), protocol_: .http, download: false, ipAddress: "127.0.0.1", lastSeen: Date())
+
+        // `send` persists history, so put the test machine's own back afterwards.
+        let manager = LocalShareManager.shared
+        let history = manager.transferHistory
+        let stored = UserDefaults.standard.data(forKey: "haloShareHistory")
+        defer {
+            manager.transferHistory = history
+            UserDefaults.standard.set(stored, forKey: "haloShareHistory")
+            manager.activeSessions.removeAll { $0.id == "stub-session" }
+            manager.errorMessage = nil
+        }
+
+        await #expect(throws: (any Error).self) { try await manager.send(urls: [source], to: device) }
+        #expect(manager.errorMessage?.contains("HTTP 500") == true)
+        #expect(manager.transferHistory.first?.status == .failed)
+        guard case .failed = manager.activeSessions.first(where: { $0.id == "stub-session" })?.state else {
+            Issue.record("session was not marked failed"); return
+        }
+    }
+
+    @Test("A 2xx answer is success", arguments: [200, 204])
+    func success(status: Int) async throws {
+        try await upload(answering: status)
+    }
+
+    @Test("A non-2xx answer is a failure", arguments: [400, 403, 404, 500])
+    func rejected(status: Int) async {
+        await #expect(throws: (any Error).self) { try await upload(answering: status) }
+    }
 }
 
 // MARK: - HaloShare desktop server: binary-safe uploads
