@@ -430,7 +430,7 @@ Sizes are relative (S/M/L), not calendar estimates.
 | S1 | `getattrlistbulk` + SQLite on a real home folder: scan time, size, query latency | Meets §11 |
 | S2 | `NSMetadataQuery` with and without Full Disk Access: coverage and latency | Gaps documented |
 | S3 | `trashItem` on internal, external, SMB, iCloud; does Put Back appear? | Behaviour table |
-| S4 | AppKit table in SwiftUI with 100k rows, inline rename, drag and drop | Meets §11 |
+| S4 | AppKit table and card grid in SwiftUI with 100k items, thumbnails over translucent panels, inline rename, drag and drop | Meets §11 |
 | S5 | ⌥Space via `RegisterEventHotKey`, panel over full-screen apps | Works without Accessibility |
 
 ### v2.8 — "Halo Search" (decided: search first)
@@ -541,11 +541,20 @@ Static screens, to be agreed **before implementation**. All file names and figur
 | [Search settings](F-077-screens/08-settings.png) | §10.2, D6 |
 | [Banners and states](F-077-screens/09-states.png) | §9, §11 |
 
-**Design rules**
+**Visual direction: floating, not boxed** (owner request, 2026-12-27: a modern look instead of the boxed look of Finder and similar apps)
 
-- Halo dark tokens (`DesignSystem.swift`), with two text colours lightened: tertiary `#838da4`, because `haloText3` (`#4a5568`) is too faint to read on the dark background, and secondary `#a3acc2`, to keep it distinct from tertiary. Button fills are slightly darker than `haloAccent` and `haloRed` so white labels stay readable.
-- The Quick Search panel is 760 × 520. Focus stays in the search field while the arrow keys move the selection.
-- The inspector shows beside results from 1100 px wide; below that it is a toggle.
+- Translucent panels float over the desktop: a pill search bar, a results surface, a sidebar card, an inspector card and a bottom action dock. Corner radius 14–32.
+- No divider lines and no column grid. Grouping comes from spacing and soft fills; buttons and filters are pills.
+- Thumbnails first. The search page shows a card grid grouped by time, with a list view as a toggle for dense work.
+- One accent gradient (`haloAccent` to `haloAccent2`) marks the selection and the primary button.
+
+**Implementation notes**
+
+- macOS 13 is the floor, so translucency uses `NSVisualEffectView` materials. Newer system glass effects are optional, behind an availability check.
+- With Reduce Transparency on, panels become solid `haloSurface`; with Increase Contrast on, they gain a visible border.
+- The card grid needs an `NSCollectionView` (D7) with lazy, cancellable Quick Look thumbnails and a placeholder while loading. Spike S4 covers it, including blur cost while scrolling.
+- Halo stays dark only. Secondary and tertiary text are lighter than `haloText2`/`haloText3` so they stay readable on translucent panels.
+- The rest of Halo keeps its current card style. Whether to bring this look to other modules is a separate decision.
+- Focus stays in the search field while the arrow keys move the selection. The inspector shows beside results from 1100 px wide; below that it is a toggle.
 - Partial index, missing permission and unavailable content search are always stated on screen.
-- Not yet designed: saved-search editor, "+ Filter" menu, tag editor, hotkey recorder, share and HaloShare device pickers.
-
+- Not yet designed: list view, saved-search editor, "+ Filter" menu, tag editor, hotkey recorder, share and HaloShare device pickers.
