@@ -330,6 +330,7 @@ enum LocalShareError: Error, LocalizedError {
     case connectionFailed(String)
     case transferRejected
     case transferCancelled
+    case uploadRejected(Int)
     case sessionNotFound
     case invalidResponse
 
@@ -340,6 +341,7 @@ enum LocalShareError: Error, LocalizedError {
         case .connectionFailed(let msg): return "Connection failed: \(msg)"
         case .transferRejected: return "Transfer was rejected by the receiver"
         case .transferCancelled: return "Transfer was cancelled"
+        case .uploadRejected(let status): return "The receiver rejected the file (HTTP \(status))"
         case .sessionNotFound: return "Session not found"
         case .invalidResponse: return "Invalid response from peer"
         }

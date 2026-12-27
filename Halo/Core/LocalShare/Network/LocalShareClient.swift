@@ -108,8 +108,15 @@ final class LocalShareClient: NSObject, @unchecked Sendable {
                         self.lock.lock()
                         self.progressHandlers.removeValue(forKey: taskId)
                         self.lock.unlock()
+                        // `task.error` covers transport failures only; a receiver that
+                        // refuses the file answers with a normal HTTP response.
+                        let status = (task.response as? HTTPURLResponse)?.statusCode
                         if let error = task.error {
                             continuation.resume(throwing: error)
+                        } else if let status, !(200..<300).contains(status) {
+                            continuation.resume(throwing: LocalShareError.uploadRejected(status))
+                        } else if status == nil {
+                            continuation.resume(throwing: LocalShareError.invalidResponse)
                         } else {
                             continuation.resume()
                         }
