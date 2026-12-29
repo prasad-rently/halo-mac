@@ -111,6 +111,7 @@ struct QuickSearchView: View {
                     .id(result.id)
                     .onTapGesture(count: 2) { model.open([result.item]) }
                     .simultaneousGesture(TapGesture().onEnded { model.select(result) })
+                    .contextMenu { FinderCopyMenu(model: model, result: result) }
             }
         }
     }

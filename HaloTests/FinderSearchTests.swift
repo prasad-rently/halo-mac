@@ -130,21 +130,20 @@ struct FinderTrashTests {
         #expect(plan.warnings.count == 2)
     }
 
-    @Test func aRefusedFileIsReportedAndKept() {
-        struct NoTrash: Error {}
-        let plan = TrashPlan.make([item("/u/a"), item("/u/b")], home: "/u") { _ in true }
-        let result = FileActions.trash(plan) { url in
-            if url.lastPathComponent == "b" { throw NoTrash() }
-        }
-        #expect(result.moved == ["/u/a"])
-        #expect(result.failed == ["b"])
-        #expect(result.message?.contains("left in place") == true)
-    }
-
     @Test func copiedPathsAreQuotedSafely() {
         let form = FileActions.TextForm.quotedPath.text(for: item("/u/it's here.txt"))
         #expect(form == #"'/u/it'\''s here.txt'"#)
         #expect(FileActions.TextForm.relativePath.text(for: item("/u/a/b"), home: "/u") == "~/a/b")
+    }
+
+    @Test func pathsNamesAndDetailsCopyForSeveralItems() {
+        let items = [item("/u/a/one.txt"), item("/u/two.txt")]
+        #expect(FileActions.text(of: items, as: .path) == "/u/a/one.txt\n/u/two.txt")
+        #expect(FileActions.text(of: items, as: .name) == "one.txt\ntwo.txt")
+        #expect(FileActions.text(of: items, as: .folderPath) == "/u/a\n/u")
+        let details = FileActions.text(of: items, as: .details)
+        #expect(details.components(separatedBy: "\n\n").count == 2)
+        #expect(details.contains("Name: one.txt\nPath: /u/a/one.txt\nSize: "))
     }
 
     @Test func checksumsCompareIgnoringSpacingAndCase() throws {

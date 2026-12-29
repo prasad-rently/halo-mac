@@ -3,7 +3,7 @@ import Security
 
 // MARK: - FinderService  (F-077)
 //
-// The one owner of Halo Search: its settings, the name index, change watching,
+// The one owner of Halo Files: its settings, the name index, change watching,
 // both search sources, recent files and saved searches. Nothing is read until
 // the user has chosen places to index.
 
@@ -81,6 +81,13 @@ final class FinderService: ObservableObject {
         guard let task = SecTaskCreateFromSelf(nil) else { return false }
         let value = SecTaskCopyValueForEntitlement(task, "com.apple.security.app-sandbox" as CFString, nil)
         return (value as? Bool) == true
+    }()
+
+    /// Rename, copy, move, trash and undo. Its journal sits beside the index.
+    private(set) lazy var operations: FileOperationEngine = {
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
+                                                 attributes: [.posixPermissions: 0o700])
+        return FileOperationEngine(journal: OperationJournal(file: folder.appendingPathComponent("operations.json")))
     }()
 
     private let folder: URL
@@ -182,6 +189,7 @@ final class FinderService: ObservableObject {
         frecency = FrecencyStore()
         // Halo's own file, not the user's.
         frecency.save(to: frecencyFile)
+        operations.journal.clear()
         settings.roots = []
         await refreshSummary()
         state = .notSetUp

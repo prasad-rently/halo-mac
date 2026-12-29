@@ -570,7 +570,7 @@ struct SettingsView: View {
 
             // Search (F-077)
             FinderSettingsTab()
-                .tabItem { Label("Search", systemImage: "magnifyingglass") }
+                .tabItem { Label("Halo Files", systemImage: "magnifyingglass") }
 
             // About
             VStack(spacing: 16) {

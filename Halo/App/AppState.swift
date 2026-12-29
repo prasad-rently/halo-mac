@@ -665,7 +665,7 @@ enum AppModule: String, CaseIterable, Identifiable {
         case .messages:      return "Messages"
         case .expenditure:   return "Expenditure"
         case .menuBarPreview: return "Menu Bar"
-        case .search:        return "Search"
+        case .search:        return "Halo Files"
         }
     }
 

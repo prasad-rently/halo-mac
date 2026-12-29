@@ -175,6 +175,13 @@ final class FinderViewModel: ObservableObject {
         notice = "\(form.title) copied"
     }
 
+    /// The context menu acts on the row under the pointer, or on the whole
+    /// selection when that row is part of it.
+    func copy(_ form: FileActions.TextForm, from result: SearchResult) {
+        if !selection.contains(result.id) { select(result, modifiers: []) }
+        copy(form)
+    }
+
     func show(_ overlay: Overlay) {
         guard !selectedItems.isEmpty else { return }
         self.overlay = overlay
@@ -206,8 +213,16 @@ final class FinderViewModel: ObservableObject {
     }
 
     func confirmTrash(_ plan: TrashPlan) {
-        let result = FileActions.trash(plan)
         overlay = nil
+        Task { await moveToTrash(plan) }
+    }
+
+    private func moveToTrash(_ plan: TrashPlan) async {
+        _ = await service.operations.trash(plan.items.map(\.path))
+        var result = TrashResult()
+        for item in plan.items {
+            if FileStamp.exists(item.path) { result.failed.append(item.name) } else { result.moved.append(item.path) }
+        }
         notice = result.message ?? (result.moved.count == 1 ? "Moved to Trash" : "\(result.moved.count) moved to Trash")
         // The change watcher will catch up; drop the rows now.
         outcome.names.removeAll { result.moved.contains($0.id) }
@@ -256,6 +271,9 @@ final class FinderViewModel: ObservableObject {
             return true
         }
         if flags == [.command, .option], key == "c" { copy(.path); return true }
+        if flags == [.command, .shift], key == "c" { copy(.name); return true }
+        if flags == [.command, .control], key == "c" { copy(.folderPath); return true }
+        if flags == [.command, .option, .shift], key == "c" { copy(.details); return true }
         if flags == [.command, .shift], key == "s" { share(); return true }
         if flags == [.command, .shift], key == "h" { show(.send); return true }
         return false

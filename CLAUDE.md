@@ -1161,11 +1161,11 @@ spikes: `docs/specs/F-054-spikes.md`
 - Tests: `HaloTests/BuildArtifactTests.swift` (catalogue, fixture tree, negative cases, real-`git init` gate tests, `du` agreement on a 21,000-file tree, Trash-sentinel remover
   tests on a stand-in Trash, roots invariant, view-model selection/review/supersession). Real deletion tests run on temp dirs only.
 
-## Halo Search (F-077, v2.8)
+## Halo Files (F-077, v2.8)
 
 `Halo/Core/Finder/` + `Halo/Features/Finder/` · spec: `docs/specs/F-077-halo-finder.md` · screens: `docs/specs/F-077-screens/` · spikes: `docs/specs/F-077-spikes.md`
 
-- Sidebar module **Search** (`AppModule.search`) and a floating **Quick Search** panel (default ⌥Space, Carbon `RegisterEventHotKey`, no Accessibility needed). `FinderService.shared` owns the index, watcher, settings, recents and saved searches.
+- Sidebar module **Halo Files** (`AppModule.search`) and a floating **Quick Search** panel (default ⌥Space, Carbon `RegisterEventHotKey`, no Accessibility needed). `FinderService.shared` owns the index, watcher, settings, recents and saved searches.
 - **Names are searched in memory** (`NameIndex`, flat columns, `concurrentPerform`); SQLite only persists. FTS5 and `LIKE` were measured and rejected. Keep the search loop free of per-row allocations.
 - **Spotlight only for text, tags and origin**, with word-prefix predicates (`word*`); substring ones are far slower. Queries are time-limited.
 - **Nothing is read until the user picks places.** Index lives in `Application Support/Halo/finder/`, owner-only, excluded from backups. Never log or report a name, path or query (`FinderSourceRuleTests` enforces no `print`/`Logger`/Sentry calls).

@@ -10,6 +10,7 @@ struct FinderInspector: View {
     @State private var digest: String?
     @State private var computing = false
     @State private var pasted = ""
+    @State private var copied: String?
     @State private var hashTask: Task<Void, Never>?
 
     private var item: IndexedItem? { items.count == 1 ? items.first : nil }
@@ -25,6 +26,15 @@ struct FinderInspector: View {
                 } else {
                     Text("\(items.count) items").font(HaloFont.display(16, weight: .bold)).foregroundColor(.haloText)
                     section("", FileDetails.summary(of: items))
+                    HStack(spacing: 6) {
+                        FinderPill(title: "Copy Paths", icon: "doc.on.doc") {
+                            copy("Paths", FileActions.text(of: items, as: .path))
+                        }
+                        FinderPill(title: "Copy Details") { copy("Details", FileActions.text(of: items, as: .details)) }
+                    }
+                    if let copied {
+                        Text("\(copied) copied").font(HaloFont.body(10.5)).foregroundColor(.haloGreen)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -37,10 +47,21 @@ struct FinderInspector: View {
     @ViewBuilder
     private func one(_ item: IndexedItem) -> some View {
         FinderThumbnail(item: item, size: 120).frame(maxWidth: .infinity)
-        Text(item.name)
-            .font(HaloFont.display(15, weight: .bold))
-            .foregroundColor(.haloText)
-            .textSelection(.enabled)
+        HStack(alignment: .top) {
+            Text(item.name)
+                .font(HaloFont.display(15, weight: .bold))
+                .foregroundColor(.haloText)
+                .textSelection(.enabled)
+            Spacer(minLength: 4)
+            copyButton("Name", item.name)
+        }
+        HStack(spacing: 6) {
+            FinderPill(title: "Copy Path", icon: "doc.on.doc") { copy("Path", item.path) }
+            FinderPill(title: "Copy Details") { copy("Details", details(of: item)) }
+        }
+        if let copied {
+            Text("\(copied) copied").font(HaloFont.body(10.5)).foregroundColor(.haloGreen)
+        }
         if let details {
             if !details.tags.isEmpty {
                 HStack(spacing: 6) {
@@ -58,7 +79,8 @@ struct FinderInspector: View {
                 Text("“From” is recorded by apps and is not proof of source.")
                     .font(HaloFont.body(10.5)).foregroundColor(.finderText2)
             }
-            section("Where", [FileDetails.Row(label: "Folder", value: FinderText.place(item))])
+            section("Where", [FileDetails.Row(label: "Folder", value: item.parentPath),
+                              FileDetails.Row(label: "Path", value: item.path)])
             if !item.isDirectory && !item.isCloudOnly { checksum(item) }
         }
     }
@@ -74,11 +96,36 @@ struct FinderInspector: View {
                     HStack(alignment: .top) {
                         Text(row.label).foregroundColor(.finderText2).frame(width: 84, alignment: .leading)
                         Text(row.value).foregroundColor(.haloText).textSelection(.enabled)
+                        Spacer(minLength: 4)
+                        copyButton(row.label, row.value)
                     }
                     .font(HaloFont.body(11.5))
                 }
             }
         }
+    }
+
+    private func copyButton(_ label: String, _ value: String) -> some View {
+        Button { copy(label, value) } label: {
+            Image(systemName: "doc.on.doc").font(.system(size: 9.5)).foregroundColor(.finderText2)
+        }
+        .buttonStyle(.plain)
+        .help("Copy \(label.lowercased())")
+        .accessibilityLabel("Copy \(label.lowercased())")
+    }
+
+    private func copy(_ label: String, _ value: String) {
+        FileActions.copy(text: value)
+        copied = label
+    }
+
+    /// Everything the inspector is showing, as "Label: value" lines.
+    private func details(of item: IndexedItem) -> String {
+        var rows = (details?.general ?? []) + (details?.media ?? []) + (details?.origin ?? [])
+        if let folder { rows.append(FileDetails.Row(label: "Size", value: describe(folder))) }
+        var lines = ["Name: \(item.name)", "Path: \(item.path)"] + rows.map { "\($0.label): \($0.value)" }
+        if let digest { lines.append("SHA-256: \(digest)") }
+        return lines.joined(separator: "\n")
     }
 
     @ViewBuilder
@@ -128,6 +175,7 @@ struct FinderInspector: View {
         digest = nil
         computing = false
         pasted = ""
+        copied = nil
         guard let item else { return }
         // Arrowing through a list should not read every file passed over.
         try? await Task.sleep(nanoseconds: 100_000_000)

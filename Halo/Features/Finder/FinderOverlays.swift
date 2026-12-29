@@ -49,6 +49,9 @@ struct FinderActionSheet: View {
                 row("Reveal in Finder", "⌘R") { model.reveal() }
                 row("Copy File", "⌘C") { model.copyFiles() }
                 row("Copy Path", "⌥⌘C") { model.copy(.path) }
+                row("Copy Name", "⇧⌘C") { model.copy(.name) }
+                row("Copy Folder Path", "⌃⌘C") { model.copy(.folderPath) }
+                row("Copy Details", "⌥⇧⌘C") { model.copy(.details) }
                 Menu {
                     ForEach(FileActions.TextForm.allCases, id: \.self) { form in
                         Button(form.title) { model.copy(form) }
@@ -108,7 +111,7 @@ struct FinderActionSheet: View {
                 Text(keys).font(HaloFont.body(11)).foregroundColor(.finderText2)
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.vertical, 2.5)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -300,8 +303,26 @@ struct FinderTrashConfirm: View {
             notes.append("\(plan.noTrash.count) stay put: that drive has no Trash.")
         }
         if !plan.refused.isEmpty {
-            notes.append("\(plan.refused.count) stay put: system files are not moved.")
+            notes.append("\(plan.refused.count) stay put: system and main folders are not moved.")
         }
         return notes
+    }
+}
+
+/// Copy entries for a result's context menu.
+struct FinderCopyMenu: View {
+    @ObservedObject var model: FinderViewModel
+    let result: SearchResult
+
+    var body: some View {
+        Button("Copy Path") { model.copy(.path, from: result) }
+        Button("Copy Name") { model.copy(.name, from: result) }
+        Button("Copy Folder Path") { model.copy(.folderPath, from: result) }
+        Button("Copy Details") { model.copy(.details, from: result) }
+        Menu("Copy As") {
+            ForEach(FileActions.TextForm.allCases, id: \.self) { form in
+                Button(form.title) { model.copy(form, from: result) }
+            }
+        }
     }
 }

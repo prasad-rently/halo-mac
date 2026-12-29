@@ -3,9 +3,8 @@ import UniformTypeIdentifiers
 
 // MARK: - FileActions  (F-077)
 //
-// What can be done with a search result. The only thing here that changes a
-// user's files is Move to Trash (and tags): there is no delete, and a drive
-// that refuses the Trash keeps its file (SAFE-1, SAFE-2).
+// What can be done with a search result. Changing files is FileOperationEngine's
+// job; the only thing changed from here is tags.
 
 struct TrashPlan: Identifiable, Sendable, Equatable {
     let id = UUID()
@@ -18,8 +17,6 @@ struct TrashPlan: Identifiable, Sendable, Equatable {
 
     var totalSize: Int64 { items.reduce(0) { $0 + ($1.isDirectory ? 0 : $1.size) } }
 
-    static let systemPrefixes = ["/System/", "/usr/", "/bin/", "/sbin/", "/Library/", "/private/var/db/"]
-
     static func make(_ selected: [IndexedItem], home: String = NSHomeDirectory(),
                      hasTrash: (URL) -> Bool = TrashPlan.volumeHasTrash) -> TrashPlan {
         var plan = TrashPlan()
@@ -28,7 +25,7 @@ struct TrashPlan: Identifiable, Sendable, Equatable {
         for item in selected.sorted(by: { $0.path.count < $1.path.count }) {
             if kept.contains(where: { item.path == $0 || item.path.hasPrefix($0 + "/") }) { continue }
             kept.append(item.path)
-            if systemPrefixes.contains(where: { item.path.hasPrefix($0) }) || item.path == home {
+            if PathRules.isProtected(item.path, home: home) {
                 plan.refused.append(item)
             } else if !hasTrash(item.url) {
                 plan.noTrash.append(item)
@@ -69,22 +66,6 @@ struct TrashResult: Sendable, Equatable {
 
 enum FileActions {
 
-    static func trash(_ plan: TrashPlan,
-                      using move: (URL) throws -> Void = {
-                          try FileManager.default.trashItem(at: $0, resultingItemURL: nil)
-                      }) -> TrashResult {
-        var result = TrashResult()
-        for item in plan.items {
-            do {
-                try move(item.url)
-                result.moved.append(item.path)
-            } catch {
-                result.failed.append(item.name)
-            }
-        }
-        return result
-    }
-
     // MARK: Opening
 
     static func open(_ items: [IndexedItem]) {
@@ -119,7 +100,7 @@ enum FileActions {
     }
 
     enum TextForm: String, CaseIterable {
-        case path, quotedPath, fileURL, name, relativePath
+        case path, quotedPath, fileURL, name, relativePath, folderPath, size, details
 
         var title: String {
             switch self {
@@ -128,6 +109,9 @@ enum FileActions {
             case .fileURL: return "File URL"
             case .name: return "Name"
             case .relativePath: return "Path from Home"
+            case .folderPath: return "Folder Path"
+            case .size: return "Size"
+            case .details: return "Details"
             }
         }
 
@@ -139,14 +123,32 @@ enum FileActions {
             case .name: return item.name
             case .relativePath:
                 return item.path.hasPrefix(home + "/") ? "~" + item.path.dropFirst(home.count) : item.path
+            case .folderPath: return item.parentPath
+            case .size:
+                return item.isDirectory ? "Folder" : ByteCountFormatter.string(fromByteCount: item.size, countStyle: .file)
+            case .details:
+                var lines = ["Name: \(item.name)", "Path: \(item.path)"]
+                if !item.isDirectory { lines.append("Size: \(TextForm.size.text(for: item))") }
+                lines.append("Created: \(item.created.formatted(date: .abbreviated, time: .shortened))")
+                lines.append("Modified: \(item.modified.formatted(date: .abbreviated, time: .shortened))")
+                return lines.joined(separator: "\n")
             }
         }
     }
 
+    /// One line per item; details get a blank line between items.
+    static func text(of items: [IndexedItem], as form: TextForm) -> String {
+        items.map { form.text(for: $0) }.joined(separator: form == .details ? "\n\n" : "\n")
+    }
+
     static func copy(_ items: [IndexedItem], as form: TextForm) {
+        copy(text: text(of: items, as: form))
+    }
+
+    static func copy(text: String) {
         let board = NSPasteboard.general
         board.clearContents()
-        board.setString(items.map { form.text(for: $0) }.joined(separator: "\n"), forType: .string)
+        board.setString(text, forType: .string)
     }
 
     // MARK: Sharing

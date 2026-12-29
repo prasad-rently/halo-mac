@@ -250,6 +250,9 @@ struct FinderPageView: View {
             .contextMenu {
                 Button("Open") { model.open([result.item]) }
                 Button("Reveal in Finder") { FileActions.reveal([result.item]) }
+                Divider()
+                FinderCopyMenu(model: model, result: result)
+                Divider()
                 Button("Actions…") { model.select(result, modifiers: []); model.show(.actions) }
             }
     }

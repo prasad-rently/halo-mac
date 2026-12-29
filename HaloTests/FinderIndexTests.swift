@@ -2,7 +2,7 @@ import Testing
 import Foundation
 @testable import Halo
 
-// F-077 — Halo Search: query parsing, name matching and the file index.
+// F-077 — Halo Files: query parsing, name matching and the file index.
 // Every test works on made-up names in its own temporary folder.
 
 // MARK: - Helpers
@@ -337,15 +337,31 @@ struct FinderSourceRuleTests {
         return out
     }
 
-    /// AC-5 and SAFE-1: nothing in the module deletes a file.
-    @Test func neverDeletes() throws {
+    /// AC-5, SAFE-1 and SAFE-10: only the Permanent Delete file destroys anything.
+    @Test func onlyPermanentDeleteRemoves() throws {
         let sources = try Self.sources()
-        #expect(!sources.isEmpty)
+        #expect(sources.contains { $0.0 == "PermanentDelete.swift" })
         for (file, text) in sources {
-            for call in ["removeItem(", "unlink(", "rmdir(", "replaceItemAt("] {
+            for call in ["removeItem(", "removeItem(at", "unlink(", "rmdir(", "removefile(", "replaceItemAt("] {
+                if file == "PermanentDelete.swift" && call.hasPrefix("removeItem") { continue }
                 #expect(!text.contains(call), "\(file) calls \(call)")
             }
         }
+    }
+
+    /// SAFE-10: nothing outside the operation layer can reach Permanent Delete,
+    /// so no Shortcut or AI tool can run it.
+    @Test func nothingElseCallsPermanentDelete() throws {
+        let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Halo")
+        let files = try #require(FileManager.default.enumerator(at: app, includingPropertiesForKeys: nil))
+        var checked = 0
+        for case let url as URL in files where url.pathExtension == "swift" && url.lastPathComponent != "PermanentDelete.swift" {
+            let text = try String(contentsOf: url, encoding: .utf8)
+            checked += 1
+            #expect(!text.contains("deletePermanently("), "\(url.lastPathComponent) deletes permanently")
+        }
+        #expect(checked > 100)
     }
 
     /// AC-10: no names, paths or queries in logs or telemetry.
