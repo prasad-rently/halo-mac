@@ -3,6 +3,15 @@ import AppIntents
 struct HaloShortcutsProvider: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
+            intent: SearchFilesIntent(),
+            phrases: [
+                "Search files with \(.applicationName)",
+                "\(.applicationName) file search"
+            ],
+            shortTitle: "Search Files",
+            systemImageName: "magnifyingglass"
+        )
+        AppShortcut(
             intent: GetHealthScoreIntent(),
             phrases: [
                 "What's my Mac's health score in \(.applicationName)",

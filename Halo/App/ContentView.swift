@@ -391,6 +391,7 @@ struct DetailView: View {
             case .performance:    PerformanceView()
             case .applications:   ApplicationsView()
             case .files:          FilesView()
+            case .search:         FinderPageView()
             case .clipboard:      ClipboardView()
             case .actions:        ActionsView()
             case .ports:          PortManagerView()

@@ -41,6 +41,10 @@
     <key>NSSpeechRecognitionUsageDescription</key>
     <string>Halo uses speech recognition so you can say a task name (e.g. "clear xcode cache") and have matching Quick Actions suggested automatically.</string>
     <!-- Required usage descriptions -->
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>Halo lists file names on drives you choose, so you can search them.</string>
+    <key>NSNetworkVolumesUsageDescription</key>
+    <string>Halo lists file names on network folders you choose, so you can search them.</string>
     <key>NSDesktopFolderUsageDescription</key>
     <string>Halo scans your Desktop for large and duplicate files.</string>
     <key>NSDocumentsFolderUsageDescription</key>

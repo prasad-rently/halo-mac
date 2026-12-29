@@ -637,13 +637,14 @@ enum AppModule: String, CaseIterable, Identifiable {
     case messages
     case expenditure
     case menuBarPreview
+    case search         // F-077
 
     var id: String { rawValue }
 
     /// The modules that appear in the "Modules" sidebar section and can be
     /// freely reordered by the user. Dashboard is always pinned to "Overview".
     static var reorderable: [AppModule] {
-        [.cleanup, .protection, .performance, .applications, .files, .clipboard, .actions, .ports, .localShare, .lethe, .ai, .luckyDraw, .messages, .expenditure]
+        [.search, .cleanup, .protection, .performance, .applications, .files, .clipboard, .actions, .ports, .localShare, .lethe, .ai, .luckyDraw, .messages, .expenditure]
     }
 
     var title: String {
@@ -664,6 +665,7 @@ enum AppModule: String, CaseIterable, Identifiable {
         case .messages:      return "Messages"
         case .expenditure:   return "Expenditure"
         case .menuBarPreview: return "Menu Bar"
+        case .search:        return "Halo Files"
         }
     }
 
@@ -685,6 +687,7 @@ enum AppModule: String, CaseIterable, Identifiable {
         case .messages:      return "message.fill"
         case .expenditure:   return "indianrupeesign.circle.fill"
         case .menuBarPreview: return "menubar.rectangle"
+        case .search:        return "magnifyingglass"
         }
     }
 
@@ -706,6 +709,7 @@ enum AppModule: String, CaseIterable, Identifiable {
         case .messages:      return [Color(hex: "#0e2440"), Color(hex: "#14315e")]
         case .expenditure:   return [Color(hex: "#0e3020"), Color(hex: "#123a28")]
         case .menuBarPreview: return [Color(hex: "#1a2a3a"), Color(hex: "#0e1f30")]
+        case .search:        return [Color.haloAccent, Color.haloAccent2]
         }
     }
 }

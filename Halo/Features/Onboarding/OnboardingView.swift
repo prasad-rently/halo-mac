@@ -568,6 +568,10 @@ struct SettingsView: View {
             CleanupSettingsTab()
                 .tabItem { Label("Cleanup", systemImage: "shippingbox.fill") }
 
+            // Search (F-077)
+            FinderSettingsTab()
+                .tabItem { Label("Halo Files", systemImage: "magnifyingglass") }
+
             // About
             VStack(spacing: 16) {
                 Image(systemName: "sparkles")
