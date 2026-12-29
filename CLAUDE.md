@@ -167,6 +167,14 @@ actor BrowserCleanerScanner { ... }
 try FileManager.default.trashItem(at: url, resultingItemURL: nil)
 ```
 
+> **Sanctioned exception — Halo Files Permanent Delete and Empty Trash (F-077, owner-approved 2026-12-29).**
+> These two commands may use `removeItem` on the user's own files, and **cannot be undone**. Rules (spec
+> `docs/specs/F-077-halo-finder.md`, SAFE-10): each is a separate command with its own confirmation that lists
+> the items, count and size and says it cannot be undone, with **Cancel preselected**. Move to Trash stays the
+> default. Never bound to ⌘⌫, never a fallback when trashing fails, never run by an AI tool, Shortcut or
+> automation, not offered for system paths. All of Halo Files' `removeItem` calls live in one named file.
+> Tests delete only files they created themselves. **Do not reuse this pattern in any other feature.**
+
 > **Sanctioned exception — Lucky Draw avatar copies (F-053, owner-approved 2026-10-27).**
 > `AvatarStore` (`Halo/Core/LuckyDraw/AvatarStore.swift`) removes Halo's *own* downsampled photo copies
 > under `Application Support/Halo/luckydraw/avatars/` with `removeItem` — trashing up to 500 of them
