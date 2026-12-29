@@ -32,6 +32,7 @@ it opens with a Requirements Specification and closes with an Execution Plan.
 | [F-056-expenditure-on-android.md](F-056-expenditure-on-android.md) | F-056 | — | Expenditure on the Phone — F-048 mobile half (🔧 merged to `release/v2.6`) | Android (iOS via cloud, v2.7) |
 | [F-057-cloud-setup-assistant.md](F-057-cloud-setup-assistant.md) | F-057 | — | Cloud Setup Assistant (🔧 merged to `release/v2.6`) | Desktop + Android |
 | [F-058-release-engineering.md](F-058-release-engineering.md) | F-058 | — | Release Engineering — CI, DMG, APK signing (🔧 merged to `release/v2.6`) | Repo (mobile n/a) |
+| [F-077-halo-finder.md](F-077-halo-finder.md) | F-077 | — | Halo Files — smart file manager and Quick Search (🚧 in progress, v2.8) | Desktop (mobile 🟡 Adapt, P2) |
 | [../V2_6_PLAN.md](../V2_6_PLAN.md) | — | — | **v2.6 plan and record** — scope, H-xx hardening, decisions D-01…D-08, verification debt V-1…V-10, risks | — |
 | [BUG-001-cleanup-stale-state.md](BUG-001-cleanup-stale-state.md) | BUG-001 | — | Cleanup: no rescan + stale cross-category items (🔧 fix in v2.5, #53; hardening in `release/v2.6`, #60/#68) | Desktop |
 
